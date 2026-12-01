@@ -367,7 +367,7 @@
     }
     if (sec === current && at === currentAt) return;                // same sections as in the last frame
     current = sec; currentAt = at;
-    const no = at ? at.querySelector("h2 .no").textContent : "";    // the chapter number; 00: Sources, in no chapter
+    const no = at ? at.querySelector("h2 .no").textContent : "";    // the chapter number; 00: Contact, Sources – no chapter
     const i = secs.indexOf(at);                                     // the chapter: the last menu section up to it –
     const mark = no && no !== "00" ? marks.filter((m) => secs.indexOf(m.sec) <= i).pop() : null;   // P⁴ counts as Profile
     for (const m of marks) {

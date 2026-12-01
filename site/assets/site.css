@@ -194,6 +194,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 html:not(.js) .themes { display: none; }
 @media (max-width: 47.99rem) { .nav .sect { display: none; } }
 @media (max-width: 55.99rem) { .nav .sect .no { display: none; } }  /* narrow desktops: labels only, so the header fits */
+/* Contact: outside the numbering – a button after the chapters. On phones the jump control's list carries it, except
+   on the pages without one (legal pages, 404: .solo) */
+.nav .contact {
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.1rem 0.75rem; line-height: 1.6; color: var(--ink); white-space: nowrap;
+}
+.nav .contact:hover { border-color: var(--ink); color: var(--ink); }
+@media (max-width: 47.99rem) { .nav .contact:not(.solo) { display: none; } }
 
 /* ---------- hero ---------- */
 
@@ -476,6 +485,7 @@ html:not(.js) .jump .down { display: none; }       /* without JavaScript: up to 
 .jump .menu .ghost { visibility: hidden; }
 .jump .menu sup { font-size: 0.62em; line-height: 0; vertical-align: 0.55em; }
 .jump .menu [aria-current] { color: var(--ink); font-weight: 700; }
+.jump .menu .contact { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid var(--line); }   /* outside the numbering */
 @media (prefers-reduced-motion: reduce) { .jump, .top.docked ~ .jump { transition: none; } }
 @media (min-width: 74rem) and (min-height: 30rem) {
   .jump { right: calc(1.75rem + (4.25rem - 2.75rem) / 2); bottom: 1.75rem; }
@@ -581,7 +591,7 @@ html:not(.js) .jump .down { display: none; }       /* without JavaScript: up to 
 .mm-bar.h { background: var(--bar-lit); }
 .mm-bar.lit { background: var(--bar-lit); }
 .mm-bar.h.lit { background: var(--ink); }
-.mm-bar.ch, .mm-bar.ch.lit { background: var(--accent); }   /* the four chapters, like the numbers in their headings */
+.mm-bar.ch, .mm-bar.ch.lit { background: var(--accent); }   /* the three chapters, like the numbers in their headings */
 .mm-view {
   position: absolute; left: -0.5rem; right: -0.5rem;
   border-radius: 3px;

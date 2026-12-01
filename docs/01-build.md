@@ -164,20 +164,21 @@ A list of 4-tuples, one per language. The position of each value is its meaning:
 ```python
 # P as in Peter – English in every language, like M³ and F³.
 P4 = ["Performance", "Pipelines", "Pixels", "People"]
-# four chapters, like the parts of a slide deck: the first section of each is numbered and linked in the menu,
+# three chapters, like the parts of a slide deck: the first section of each is numbered and linked in the menu,
 # the sections after it belong to it – P⁴ and Languages to Profile, Education to Experience
-CHAPTERS = {"profile": ["skills", "languages"], "experience": ["education"], "projects": [], "contact": []}
-# page order: profile, skills, languages, experience … – Sources close the page in no chapter: footnotes from all four lead there
-SECTIONS = [k for first, rest in CHAPTERS.items() for k in (first, *rest)] + ["sources"]
+CHAPTERS = {"profile": ["skills", "languages"], "experience": ["education"], "projects": []}
+# page order: profile, skills, languages, experience … – Contact and Sources close the page in no chapter: Contact has
+# its own button in the header, Sources collect the footnotes from all three
+SECTIONS = [k for first, rest in CHAPTERS.items() for k in (first, *rest)] + ["contact", "sources"]
 ```
 
 - `P4` – the four headings of the P⁴ section. `page()` pairs them by position with `CONTENT[lang]["fields"]`.
-- `CHAPTERS` – the page's four chapters, like the four parts of a slide deck. Each key opens a chapter and is linked in the menu; the list holds the sections that follow it and belong to it. The order of the keys is the order of the chapters, so `profile` is 01 and `contact` 04. The keys are the English ones, so both languages share the numbers.
+- `CHAPTERS` – the page's three chapters, like the parts of a slide deck. Each key opens a chapter and is linked in the menu; the list holds the sections that follow it and belong to it. The order of the keys is the order of the chapters, so `profile` is 01 and `projects` 03. The keys are the English ones, so both languages share the numbers. Until 01.12.2026 Contact was chapter 04; it left the numbering for a button of its own in the header (the first step of the navigation plan, decisions.md).
 - The page order must match: every section in a list comes right after its chapter's first section. That is why Education stands behind Experience in `page()`, not at the end.
-- `SECTIONS` – all eight section keys in page order: `["profile", "skills", "languages", "experience", "education", "projects", "contact", "sources"]`. Projects and Contact are chapters of one section: their lists are empty, and `(first, *rest)` then holds the opener alone. The jump control lists the sections from it (section 23).
+- `SECTIONS` – all eight section keys in page order: `["profile", "skills", "languages", "experience", "education", "projects", "contact", "sources"]`. Projects is a chapter of one section: its list is empty, and `(first, *rest)` then holds the opener alone. The jump control lists the sections from it (section 23).
   - A list comprehension with two `for` clauses reads like two nested loops, left to right: for each chapter (`first`, `rest`), for each `k` in that chapter.
   - `(first, *rest)` builds a tuple: the opener, then the items of `rest` unpacked into it. `("experience", *["education"])` is `("experience", "education")`.
-  - `+ ["sources"]` – Sources come last and belong to no chapter: the footnote numbers lead there from Experience and Education alike, an appendix, as at the end of a deck. They carry no number, and the menu marks no chapter while they are read (section 21, and site.js).
+  - `+ ["contact", "sources"]` – the two last sections belong to no chapter. Contact is reached from every page through its own button in the header (section 17) and stands last in the jump control's list, under a rule (section 23). Sources are the appendix, as at the end of a deck: the footnote numbers lead there from Experience and Education alike. Neither carries a number, and the menu marks no chapter while they are read (section 21, and site.js).
   - Derived, not typed: add a section to `CHAPTERS` and it appears in the jump control's list with the right number. The order of the `out.append` calls in `page()` still has to follow by hand.
 - Pitfall: pairing by position. Reorder `P4` without reordering both `fields` lists and every text lands under the wrong heading. And `zip()` stops at the shorter list: a missing fourth text silently drops "People" – no error.
 
@@ -255,7 +256,7 @@ CONTENT = {
         "jump": {"label": "Sections", "menu": "All sections", "up": "Up: %s", "down": "Down: %s"},
         "desc": "Head of Marketing, based in Leipzig. …",
         "skip": "Skip to content",
-        "nav": [("profile", "Profile"), ("experience", "Experience"), ("projects", "Projects"), ("contact", "Contact")],
+        "nav": [("profile", "Profile"), ("experience", "Experience"), ("projects", "Projects")],
         "sec": {"profile": "Profile", "languages": "Languages", "experience": "Experience", "projects": "Projects",
                 "education": "Education", "contact": "Contact", "sources": "Sources"},
         "entry": {"hw": "mar·ke·tin·ker·er", "pos": "noun", "ety": "[*marketer* × *tinkerer*]",
@@ -628,7 +629,7 @@ def sid(c, key):
 
 
 def num(key):
-    """Chapter number of a section, '01'–'04': its own if it opens a chapter, else that of the chapter it belongs to."""
+    """Chapter number of a section, '01'–'03': its own if it opens a chapter, else that of the chapter it belongs to."""
     for i, (first, rest) in enumerate(CHAPTERS.items(), 1):
         if key == first or key in rest:
             return f"{i:02d}"
@@ -933,6 +934,8 @@ def topbar(c, start=True, langs=True):
     # number as on the heading; data-label: CSS reserves the bold width, so marking the current section does not shift the menu
     links = "\n".join(f'<a class="sect" href="{to}#{i}"><span class="no" aria-hidden="true">{num(keys[i])}</span> '
                      f'<span class="label" data-label="{e(t)}">{e(t)}</span></a>' for i, t in c["nav"])
+    # Contact: outside the numbering, a button after the chapters – on phones it hides where the jump control's list has it
+    contact = f'<a class="contact{"" if start else " solo"}" href="{to}#{sid(c, "contact")}">{e(c["sec"]["contact"])}</a>'
     switch = lang_switch(c, langs if isinstance(langs, dict) else None, start) if langs else ""
     # the wordmark the hero name docks into – invisible, it only gives site.js the target to measure
     word = f'<span class="word" aria-hidden="true"><span class="caret">&gt;_</span><span class="name">{NAME}</span></span>' if start else ""
@@ -941,6 +944,7 @@ def topbar(c, start=True, langs=True):
 <div class="wrap">
 <a class="home" href="{'#top' if start else to}">{word}{LOCKUP}</a>
 <nav class="nav" aria-label="{e(c['aria_main'])}">{links}
+{contact}
 {switch}
 {theme_switch(c)}</nav>
 </div>
@@ -948,18 +952,23 @@ def topbar(c, start=True, langs=True):
 """
 ```
 
-- One header for every page: logo, the four chapters, language switch, theme switch. Two switches set what differs:
+- One header for every page: logo, the three chapters, the Contact button, language switch, theme switch. Two switches set what differs:
   - `start` – a start page (`True`, the default) or not. On a start page the menu jumps within the page and the logo to the hero; on the legal pages and the 404s both lead to the start page of the page's language. Before 13.11.2026 the parameter was called `sections`, and `False` dropped the menu: on the legal pages and the 404s, the logo was the only way to a chapter.
   - `langs` – which language switch: `True` (the default) the other start page, a dict the given pages, `False` none. The start pages and the 404s take the default; the legal pages pass their pair. `False` is no longer passed anywhere.
 - `to = "" if start else href(c, HOME[c["lang"]])` – the page the menu's sections are on: nothing on a start page, so the links stay in-page anchors; elsewhere the start page of the page's language, as `href()` writes it (section 12) – `./` on every legal page (the English ones sit next to `index.html`, the German ones next to `de/index.html`), `/` and `/de/` on the 404s.
-- `keys` – a dict comprehension that turns the lookup around. `nav` holds the localized ids (`"werdegang"`), `num()` needs the section key (`"experience"`). Looping over `CHAPTERS` loops over its keys – the four sections the menu links to. So `keys` maps each id back to its key: `{"profil": "profile", "werdegang": "experience", …}` on the German page; in English, id and key are the same.
-- `links = "\n".join(…)` – the four menu links, on every page.
+- `keys` – a dict comprehension that turns the lookup around. `nav` holds the localized ids (`"werdegang"`), `num()` needs the section key (`"experience"`). Looping over `CHAPTERS` loops over its keys – the three sections the menu links to. So `keys` maps each id back to its key: `{"profil": "profile", "werdegang": "experience", …}` on the German page; in English, id and key are the same.
+- `links = "\n".join(…)` – the three menu links, on every page.
   - `"\n"` – a line break between the links. Like the space in the language switch (section 15), it is there for the text: the number span has no space before it, so without a separator the menu's text reads "01 Profile02 Experience". With it, copy and paste and search engines get "01 Profile 02 Experience …".
   - Two f-strings in a row, without a `+` between them, are joined into one string by Python itself. That splits a long line without changing the result.
   - `for i, t in c["nav"]` – unpacks each (id, label) pair. Here `t` is a loop variable that shadows the function `t()`. It works because a generator expression has its own scope – outside it, `t()` is untouched – but it is confusing. Do not copy the pattern.
   - `href="{to}#{i}"` – an in-page anchor on a start page (`#profile`), the start page plus the anchor elsewhere (`./#profile`, `/de/#werdegang`). `site.js` marks the chapter being read only where its section is on the page: on the other pages the links find no target, and nothing is marked (chapter 4, You are here).
   - `<span class="no" aria-hidden="true">{num(keys[i])}</span>` – the chapter number, the same as on the heading: "01 Profile", "02 Experience". Hidden from screen readers, so the link is still called "Profile".
   - `<span class="label" data-label="{e(t)}">` – the label in its own span, plus a copy as a data attribute. `site.js` marks the section being read in bold; the CSS uses the copy to reserve the bold width in advance (chapter 3, Navigation). The span is needed because the trick works on the label alone – the number stays regular.
+- `contact` – the Contact button (since 01.12.2026; until then "04 Contact", the fourth menu link). It sits after the chapters and before the two switches: Contact stays with the navigation, the settings stay at the edge (decided 01.12.2026, as was its look – the same neutral pill as the switches).
+  - `href="{to}#{sid(c, "contact")}"` – the same target as the old menu link: `#contact` / `#kontakt` on a start page, the start page's contact section from the legal pages and the 404s.
+  - The label is the section's title, `c["sec"]["contact"]` – "Contact", "Kontakt" –, so button and heading never disagree. No number: Contact is no chapter any more.
+  - `class="contact solo"` on the pages that are not a start page. Below 48rem the CSS hides the button where the jump control's list carries Contact – on the start pages; the legal pages and the 404s have no jump control, so there the button stays (`.solo`, chapter 3). It fits beside the switches at 360 px.
+  - Nested quotes: the f-string is single-quoted, so the strings inside its replacement fields use double quotes (section 13).
 - `switch = lang_switch(c, langs if isinstance(langs, dict) else None) if langs else ""` – the same pattern, one level deeper: no switch for `False`; for a dict, the dict goes on as `paths`; for `True`, `None` – links to the start pages, the switch on the start pages and the 404s.
 - The skip link comes first in the page so it is the first thing the Tab key reaches. CSS keeps it off-screen until it receives keyboard focus; it jumps to `<main id="main">`.
 - `<header class="top">` and `<div class="wrap">` – the page header and a width-limiting layout container.
@@ -969,7 +978,7 @@ def topbar(c, start=True, langs=True):
   - `LOCKUP` – the logo `>_ P/S` (section 11), on every page. Its `role="img"` and `aria-label="Peter Stieg"` give the link its name: screen readers say "Peter Stieg, link".
   - `&gt;_` – `>` written as an entity, so the parser cannot mistake it for the end of a tag.
 - `<nav aria-label=…>` – a named navigation landmark. The name matters because the page has two navs (header and footer).
-- `{links}`, `{switch}` and `{theme_switch(c)}` on lines of their own – the same whitespace for the same reason: "Contact EN DE" instead of "ContactENDE". `.nav` is a flex container, so the line breaks do not move anything; the gaps between the items come from `gap` in the CSS.
+- `{links}`, `{contact}`, `{switch}` and `{theme_switch(c)}` on lines of their own – the same whitespace for the same reason: "Contact EN DE" instead of "ContactENDE". `.nav` is a flex container, so the line breaks do not move anything; the gaps between the items come from `gap` in the CSS.
 
 ---
 
@@ -1111,15 +1120,15 @@ A small helper for headings: the chapter number in front.
 ```python
 def chapter_no(key):
     """The number before a section title: visible if the section opens a chapter, invisible (.ghost) for the rest,
-    so the titles line up. Sources, in no chapter, hold the place with 00 – site.js marks no chapter there."""
+    so the titles line up. Contact and Sources, in no chapter, hold the place with 00 – site.js marks no chapter there."""
     ghost = "" if key in CHAPTERS else " ghost"
     return f'<span class="no{ghost}" aria-hidden="true">{num(key) or "00"}</span> '
 ```
 
 - The number before a section title, as a finished span. Two places show it: the section headings (`section()`, section 22) and the list in the jump control (section 23). Both call this one function, so the two can never disagree.
-- `ghost` – a second class for the sections that do not open a chapter (P⁴, Languages, Education, Sources). `key in CHAPTERS` checks the dict's keys only, so it is true just for the four chapter openers.
+- `ghost` – a second class for the sections that do not open a chapter (P⁴, Languages, Education, Contact, Sources). `key in CHAPTERS` checks the dict's keys only, so it is true just for the three chapter openers.
 - The span holds the number from `num(key)` (section 12). P⁴ gets `<span class="no ghost">01</span>`: the number of its chapter, which the CSS makes invisible. It still takes up its width, so "P⁴" starts exactly where "Profile" does – an outline, without any measuring.
-  - `num(key) or "00"` – Sources belong to no chapter, and `num()` returns `""`. `or` takes the right side when the left is empty: an invisible `00` keeps "Sources" in line with every other title, in the headings and in the jump control's list. Visible, it would read as a chapter before 01; hidden, it only holds the place. `site.js` reads the 00 as "no chapter": the menu marks none while Sources are read, and the jump control shows its section icon instead of a number (chapter 4, You are here).
+  - `num(key) or "00"` – Contact and Sources belong to no chapter, and `num()` returns `""`. `or` takes the right side when the left is empty: an invisible `00` keeps "Contact" and "Sources" in line with every other title, in the headings and in the jump control's list. Visible, it would read as a chapter before 01; hidden, it only holds the place. `site.js` reads the 00 as "no chapter": the menu marks none while Contact or Sources are read, and the jump control shows its section icon instead of a number (chapter 4, You are here).
   - `aria-hidden="true"` – screen readers skip the number and announce "Profile", not "zero one Profile". The number is a visual signpost; the order of headings already carries the structure.
   - The space after `</span>` sits outside the span, so the plain text of the heading still reads "01 Profile" for search engines and copy-paste.
 
@@ -1237,8 +1246,10 @@ def jump(c):
     site.js points up and down at the section above and below and shows the chapter number in the middle.
     Without JavaScript: up goes to the top, the menu works (details), down is hidden."""
     j = c["jump"]
-    items = "".join(f'<li><a href="#{sid(c, k)}" data-t="{"P⁴" if k == "skills" else e(c["sec"][k])}">'
-                    f'{chapter_no(k)}{title_of(c, k)}</a></li>\n' for k in SECTIONS)
+    order = [k for k in SECTIONS if k != "contact"] + ["contact"]   # Contact last, under a rule – outside the numbering
+    li = {"contact": ' class="contact"'}
+    items = "".join(f'<li{li.get(k, "")}><a href="#{sid(c, k)}" data-t="{"P⁴" if k == "skills" else e(c["sec"][k])}">'
+                    f'{chapter_no(k)}{title_of(c, k)}</a></li>\n' for k in order)
     return f"""<nav class="jump" aria-label="{e(j['label'])}" data-up="{e(j['up'])}" data-down="{e(j['down'])}" data-top="{e(c['to_top'])}">
 <a class="up" href="#top" aria-label="{e(c['to_top'])}" title="{e(c['to_top'])}">{UP_SVG}</a>
 <details class="menu">
@@ -1254,7 +1265,9 @@ def jump(c):
 The jump control: a narrow vertical pill in the bottom-right corner of the window with three parts – up, the sections, down. As the docstring says, `site.js` does the steering (chapter 4); `build.py` writes a version that already works without it.
 
 - `j = c["jump"]` – the four labels of this language (section 8).
-- `items` – one `<li>` per section in `SECTIONS`, in page order:
+- `order` – the sections in page order, with Contact taken out and put at the end (since 01.12.2026): the list is the phones' only menu, and Contact stands at its bottom like the button in the desktop header – under Sources, though Sources follow it on the page.
+- `li` – the one item with a class: `class="contact"` draws the rule above it (chapter 3). `li.get(k, "")` gives the class for Contact and nothing for the rest; a dict keeps the quotes out of the f-string's replacement field, where Python 3.11 allows no backslash.
+- `items` – one `<li>` per section in `order`:
   - `href="#{sid(c, k)}"` – the localized anchor, as in the header menu.
   - `{chapter_no(k)}{title_of(c, k)}` – number and title as on the heading: chapter openers numbered, the others with the invisible number, so the titles line up here too.
   - `data-t` – the section's name as plain text. `site.js` builds the labels of the two arrows from it ("Up: Experience"). The link text cannot serve: it contains the number and, for P⁴, markup. An attribute holds text, not tags, so P⁴ is written with the superscript character `⁴` here.
@@ -1265,7 +1278,7 @@ The jump control: a narrow vertical pill in the bottom-right corner of the windo
 - The up link: `href="#top"` with the label from `to_top`. That is its state at the top of the page and its whole behavior without JavaScript: back to the hero. With JavaScript, `site.js` points it at the start of the section above.
 - `<details class="menu">` with `<summary>` – the native disclosure element: a click on the summary opens and closes the rest, with keyboard and screen-reader support built in and no JavaScript needed. Here the rest is the list of sections.
   - `aria-label` on the summary – its visible content is an icon or a number, so it needs a name: "All sections".
-  - `<span class="cur" aria-hidden="true"></span>` – empty in the HTML. `site.js` writes the current chapter number into it, "01" to "04". While it is empty – above the first section, and on a phone in Sources, which belong to no chapter –, the CSS shows `LINES_SVG` (section 11) instead; once it holds a number, the icon hides.
+  - `<span class="cur" aria-hidden="true"></span>` – empty in the HTML. `site.js` writes the current chapter number into it, "01" to "03". While it is empty – above the first section, and in Contact and Sources, which belong to no chapter –, the CSS shows `LINES_SVG` (section 11) instead; once it holds a number, the icon hides.
   - `<ol>` – an ordered list, because the sections have an order.
 - The down link: `href` points at the first section, `SECTIONS[0]`, and the label names it. That is correct at the top of the page, where "down" means Profile.
   - `j['down'] % c['sec'][SECTIONS[0]]` – Python's `%` operator on a string fills in `%s`: `"Down: %s" % "Profile"` gives `"Down: Profile"`. The same template serves Python here and `site.js` later (`.replace("%s", …)`).

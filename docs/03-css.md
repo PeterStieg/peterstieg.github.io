@@ -511,6 +511,15 @@ These rules continue the header after the docking block.
 html:not(.js) .themes { display: none; }
 @media (max-width: 47.99rem) { .nav .sect { display: none; } }
 @media (max-width: 55.99rem) { .nav .sect .no { display: none; } }  /* narrow desktops: labels only, so the header fits */
+/* Contact: outside the numbering – a button after the chapters. On phones the jump control's list carries it, except
+   on the pages without one (legal pages, 404: .solo) */
+.nav .contact {
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.1rem 0.75rem; line-height: 1.6; color: var(--ink); white-space: nowrap;
+}
+.nav .contact:hover { border-color: var(--ink); color: var(--ink); }
+@media (max-width: 47.99rem) { .nav .contact:not(.solo) { display: none; } }
 ```
 
 - `.themes` – the same pill as `.langs`, with less side padding because the buttons bring their own width.
@@ -535,8 +544,16 @@ html:not(.js) .themes { display: none; }
   - Room for it: the header is 56 px high and the pills sit in its middle, so 10 px above and below stay inside it.
   - The language switch's current language is a `<span>`, not a link – it gets no box, there is nothing to tap.
 - `html:not(.js) .themes { display: none; }` – without JavaScript the buttons cannot work, so they are removed. The system preference still applies through the media query.
-- `@media (max-width: 47.99rem) { .nav .sect { display: none; } }` – on narrow screens the four section links disappear; logo, language pill and theme pill stay. The rule belongs to the navigation and only sits here by placement.
+- `@media (max-width: 47.99rem) { .nav .sect { display: none; } }` – on narrow screens the three chapter links disappear; logo, language pill and theme pill stay. The rule belongs to the navigation and only sits here by placement.
 - `@media (max-width: 55.99rem) { .nav .sect .no { display: none; } }` – between 48 and 56rem the links stay, but without numbers. With numbers, the English header needs a window about 800 px wide and overflows at 768 px (measured); without them, it fits with room to spare. The space between number and label disappears with the number: at the start of a line, white space is dropped.
+- `.nav .contact` – the Contact button (since 01.12.2026), Contact outside the chapters' numbering. It sits between the chapter links and the switches and takes their pill: the neutral look was chosen over an outline or a fill in the accent, which stays for prompt, numbers, footnotes and hover.
+  - `border`, `border-radius`, `line-height: 1.6` – the frame and height of `.langs`, so the three pills share one baseline and one height.
+  - `padding: 0.1rem 0.75rem` – more room at the sides than the language pill's letters: a word, not two codes.
+  - `color: var(--ink)` – ink, not the menu's muted grey: a link to a section, but set as a control, like the active language.
+  - `white-space: nowrap` – "Kontakt" never breaks; the flex row may shrink, the word may not.
+  - `:hover` – the frame turns ink. `color` is repeated, because `.nav a:hover` would set it anyway – the rule states the full state in one place.
+  - `@media (max-width: 47.99rem) { .nav .contact:not(.solo) … }` – on phones the button goes with the chapter links: the jump control's list ends with Contact. `.solo` marks the button on the legal pages and the 404s, which have no jump control, so there it stays. With logo and both switches it fits at 360 px (measured).
+  - The header fits on one line with the button at 1440, 1280, 1024, 896 and 768 px in EN and DE (measured; at 768 px 123 px stay between logo and menu).
 
 ## Hero
 
@@ -1247,7 +1264,7 @@ html:not(.js) .jump .down { display: none; }       /* without JavaScript: up to 
 .jump .cur:not(:empty) + svg { display: none; }    /* the chapter number once there is one, the lines before */
 ```
 
-The summary holds a `<span class="cur">` followed by an icon of three lines, like lines of code. `site.js` writes the number of the chapter being read into the span – "01" to "04" – and empties it above the first section.
+The summary holds a `<span class="cur">` followed by an icon of three lines, like lines of code. `site.js` writes the number of the chapter being read into the span – "01" to "03" – and empties it above the first section and in Contact and Sources, which belong to no chapter.
 
 - `.jump .cur` – the number, set like the heading numbers: accent and tabular digits, here bold and at 0.9rem.
 - `.jump .cur:empty { display: none; }` – `:empty` matches an element without any children: no elements, no text, not even a space. An empty span is removed.
@@ -1281,14 +1298,16 @@ The list of sections opens beside the pill. As with the disclosures in Experienc
 .jump .menu .ghost { visibility: hidden; }
 .jump .menu sup { font-size: 0.62em; line-height: 0; vertical-align: 0.55em; }
 .jump .menu [aria-current] { color: var(--ink); font-weight: 700; }
+.jump .menu .contact { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid var(--line); }   /* outside the numbering */
 ```
 
 - `.jump .menu a` – each entry is a block, so the whole row is the target, with comfortable padding; muted and without underline, like the header menu.
   - **Why `white-space: nowrap` is essential.** An absolutely positioned box with `width: auto` gets a *shrink-to-fit* width: as narrow as its content allows, but no wider than the space available. That space is computed from the reference box: the pill's 2.75rem minus a `right` offset of 2.75rem + 0.5rem – less than nothing. The list would therefore shrink to its min-content width, the widest single word, and break every entry after each word. `nowrap` makes each entry one unbreakable piece, so the list is as wide as its longest entry. Measured: 137px wide and 293px tall with `nowrap`, 113px and 363px without it.
 - `.jump .menu a:hover` – ink.
-- `.jump .menu .no` and `.jump .menu .ghost` – the numbers as in the section headings: chapter openers with a bordeaux number, the other sections with their chapter's number made invisible, so all eight titles start at the same x.
+- `.jump .menu .no` and `.jump .menu .ghost` – the numbers as in the section headings: chapter openers with a bordeaux number, the other sections with their chapter's number made invisible, so all eight titles start at the same x – Contact and Sources with an invisible 00.
 - `.jump .menu sup` – the 4 of "P⁴", with the values of `.sec > h2 sup`, minus its hair of margin.
 - `.jump .menu [aria-current]` – `site.js` marks the entry of the section being read with `aria-current="location"`: ink and bold. The header menu marks the chapter; this list marks the section itself.
+- `.jump .menu .contact` – the last entry, Contact, under a hairline (since 01.12.2026): outside the numbering, as the button in the desktop header. On phones the list is the only menu, so Contact is two taps away there. `margin-top` and `padding-top` give the rule the same air above and below; the border sits on the `<li>`, the link inside keeps its own padding.
 
 ```css
 @media (prefers-reduced-motion: reduce) { .jump, .top.docked ~ .jump { transition: none; } }
@@ -1476,7 +1495,7 @@ On wide screens, a rail at the right edge shows the page as lines of code, like 
 .mm-bar.h { background: var(--bar-lit); }
 .mm-bar.lit { background: var(--bar-lit); }
 .mm-bar.h.lit { background: var(--ink); }
-.mm-bar.ch, .mm-bar.ch.lit { background: var(--accent); }   /* the four chapters, like the numbers in their headings */
+.mm-bar.ch, .mm-bar.ch.lit { background: var(--accent); }   /* the three chapters, like the numbers in their headings */
 ```
 
 - `.mm-bar` – one bar:
@@ -1486,7 +1505,7 @@ On wide screens, a rail at the right edge shows the page as lines of code, like 
 - `.mm-bar.h` – bars for h1 and h2 headings are darker.
 - `.mm-bar.lit` – bars inside the current viewport; `site.js` toggles the class on scroll.
 - `.mm-bar.h.lit` – a heading inside the viewport gets full ink. (0,3,0) beats both two-class rules, whatever their order.
-- `.mm-bar.ch` – the bar of a heading that opens a chapter (01 Profile, 02 Experience, 03 Projects, 04 Contact), in the accent colour. On the map, the four chapters stand out like the numbers in front of their headings, and the page's outline is readable at a glance. `site.js` adds the class.
+- `.mm-bar.ch` – the bar of a heading that opens a chapter (01 Profile, 02 Experience, 03 Projects), in the accent colour. On the map, the three chapters stand out like the numbers in front of their headings, and the page's outline is readable at a glance. `site.js` adds the class.
   - Why two selectors: a chapter bar is also `.h`, so it carries `.mm-bar.h.ch` or `.mm-bar.h.ch.lit`. `.mm-bar.ch` (0,2,0) ties with `.mm-bar.h` and wins by coming later; `.mm-bar.ch.lit` (0,3,0) ties with `.mm-bar.h.lit` and wins the same way. So a chapter bar stays in the accent in and out of the viewport.
   - Contrast: the bordeaux bar reaches 9.7:1 on the paper, the rose one in dark mode 6.0:1 – against 3:1 for graphics. The colour adds no meaning a reader needs: the bars are a map, not text, and the map is `aria-hidden`.
 
@@ -1530,7 +1549,7 @@ Windows offers contrast themes – a few colours chosen by the user, for example
 - The minimap: its bars are spans with a background, and backgrounds are dropped – the map would go blank. So the bars become borders:
   - `.mm-bar { background: none; border-top: 2px solid GrayText; }` – a 2px line at the top of each bar, in the colour for inactive text. `site.js` sets each bar's height inline; the border takes the same 2px the bars have in the normal theme.
   - `.mm-bar.h, .mm-bar.lit, .mm-bar.h.lit { border-top-color: CanvasText; }` – headings and the lines in view in the text colour.
-  - `.mm-bar.ch, .mm-bar.ch.lit { border-top-color: Highlight; }` – the four chapters in the selection colour, as they are in the accent otherwise.
+  - `.mm-bar.ch, .mm-bar.ch.lit { border-top-color: Highlight; }` – the three chapters in the selection colour, as they are in the accent otherwise.
   - `.mm-view { border-color: CanvasText; }` – the frame of the visible part, in the text colour; its tinted background is gone.
   - Not `forced-color-adjust: none`, which would exempt the map and keep the page's own colours in it: the `color` guide of Chrome's modern-web-guidance advises against it "just to preserve aesthetics". The map uses the user's colours like the rest of the page.
 - `.themes button[aria-pressed="true"] { outline: 1px solid ButtonText; }` – both icons turn the same colour, so the heavier stroke of the picked one is the only difference left, and too slight to see. A 1px outline around the button marks the pick.

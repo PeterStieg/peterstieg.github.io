@@ -317,19 +317,23 @@ The content of the block, indented for reading (in the file it is one line):
 
 ### Navigation
 
-`build.py` assembles the `<nav>` from f-string pieces: the four section links joined by line breaks, then the language switch and the theme buttons, each on a line of its own. The line breaks are for anything that reads the page as text. A tag is no separator: without whitespace between them, the link texts run together – "01 Profile02 Experience03 Projects…". On screen the whitespace changes nothing. The nav is a flex container, and a flex container ignores text that consists only of whitespace between its items – unlike the inline spans of the logo above; the spacing comes from CSS `gap`. The three parts, quoted one by one:
+`build.py` assembles the `<nav>` from f-string pieces: the three chapter links joined by line breaks, then the Contact button, the language switch and the theme buttons, each on a line of its own. The line breaks are for anything that reads the page as text. A tag is no separator: without whitespace between them, the link texts run together – "01 Profile02 Experience03 Projects…". On screen the whitespace changes nothing. The nav is a flex container, and a flex container ignores text that consists only of whitespace between its items – unlike the inline spans of the logo above; the spacing comes from CSS `gap`. The three parts, quoted one by one:
 
 ```html
 <nav class="nav" aria-label="Main"><a class="sect" href="#profile"><span class="no" aria-hidden="true">01</span> <span class="label" data-label="Profile">Profile</span></a>
 <a class="sect" href="#experience"><span class="no" aria-hidden="true">02</span> <span class="label" data-label="Experience">Experience</span></a>
 …
+<a class="contact" href="#contact">Contact</a>
+…
 ```
 
 - `<nav>` – a navigation landmark.
 - `aria-label="Main"` – its name. Screen readers announce "Main navigation", which distinguishes it from the second `<nav>` in the footer. On the German page the label is "Hauptnavigation".
-- `<a class="sect" href="#profile">` – four links to section ids. The fragment `#profile` scrolls to the element with `id="profile"`; `scroll-padding-top` in the CSS stops the target from sliding under the sticky header. The four links are the four chapters; the other sections belong to one of them and are a scroll away.
+- `<a class="sect" href="#profile">` – three links to section ids. The fragment `#profile` scrolls to the element with `id="profile"`; `scroll-padding-top` in the CSS stops the target from sliding under the sticky header. The three links are the three chapters; the other sections belong to one of them and are a scroll away.
   - On the other pages the same menu leads to the start page's sections: `href="./#profile"` on the legal pages – the English ones sit next to the English start page, the German ones in `de/` next to the German –, `href="/#profile"` on the 404 (German: `./#profil`, `/de/#profil`). Every link names the folder, not `index.html`: the address search engines know, and one line per page in the statistics. Every page has the same header, so the chapters are one click away from anywhere. `site.js` marks none of them there ("You are here", below): their sections are not on the page.
-- `<span class="no" aria-hidden="true">01</span>` – the chapter number, the same as on the heading: 01 Profile, 02 Experience, 03 Projects, 04 Contact. `aria-hidden` keeps the link's name "Profile" for screen readers. Below 56rem the CSS hides the numbers, so the header still fits.
+- `<span class="no" aria-hidden="true">01</span>` – the chapter number, the same as on the heading: 01 Profile, 02 Experience, 03 Projects. `aria-hidden` keeps the link's name "Profile" for screen readers. Below 56rem the CSS hides the numbers, so the header still fits.
+- `<a class="contact" href="#contact">Contact</a>` – Contact outside the numbering (since 01.12.2026; before, "04 Contact" was the fourth chapter link). A plain link to the section, set as a pill like the switches beside it (chapter 3). No number, no `aria-current`: while Contact is read, no chapter is marked. On the legal pages and the 404s it reads `class="contact solo"` and leads to the start page's section (`./#contact`, `/#contact`).
+  - Below 48rem the chapter links and, on the start pages, the button hide: there the jump control's list ends with Contact, under a rule. The legal pages and the 404s have no jump control, so `.solo` keeps the button in their header.
 - `<span class="label" data-label="Profile">` – the label in its own span, plus a copy as a data attribute. HTML ignores `data-*` attributes; they exist for CSS and scripts. Here the CSS prints a hidden bold copy of the label to keep the link's width constant when it turns bold.
 - **You are here:** while scrolling, `site.js` gives the link of the chapter being read `aria-current="location"` – "the current location within this set of links". The CSS then styles the link like the heading it points to: number in the accent colour, label in ink and bold. In P⁴ and Languages the menu marks Profile, in Education Experience, and so on – like a slide deck whose header shows the current part on every slide.
 - On narrow screens the CSS hides the `.sect` links with `display: none`, which hides them from screen readers as well.
@@ -439,7 +443,7 @@ Every content section comes from this template (function `section()` in `build.p
 - `<section>` – a thematic group with its own heading.
 - `id="profile"` – the target for `#profile` links.
 - `aria-labelledby="h-profile"` – names the region after its heading, so the screen reader's landmark list reads "Profile, Experience, Projects …". It points to the heading's id instead of repeating the text in `aria-label`: the name always matches the visible heading, and it is translated along with it (some browser translation tools leave `aria-label` untranslated).
-- `<span class="no" aria-hidden="true">01</span>` – the chapter number, like the parts of a slide deck. The page has four chapters: 01 Profile, 02 Experience, 03 Projects, 04 Contact. `aria-hidden` keeps the number out of what screen readers announce, so the region is still named "Profile", not "01 Profile".
+- `<span class="no" aria-hidden="true">01</span>` – the chapter number, like the parts of a slide deck. The page has three chapters: 01 Profile, 02 Experience, 03 Projects. `aria-hidden` keeps the number out of what screen readers announce, so the region is still named "Profile", not "01 Profile".
 - The sections inside a chapter repeat its number with a second class, `<span class="no ghost" aria-hidden="true">01</span>` on P⁴. The CSS makes it invisible; it only keeps the space, so the title lines up with the chapter's title. Sources, in no chapter, carry an invisible `00`.
 - `<h2 id="h-profile">` – the heading, with the id the section points to. Heading levels form an outline: `h1` (name) → `h2` (sections) → `h3` (roles, fields, project groups) → `h4` (single projects). Screen-reader users move through this outline the way sighted users skim bold text.
 - `<div class="body">` – the content column next to the sticky heading (CSS grid). No meaning.
@@ -763,7 +767,7 @@ The footnote reference, piece by piece:
 ```
 
 - `<h2 id="h-sources">` – the heading that the footnote references use as their description. German: `h-quellen`.
-- `<span class="no ghost" aria-hidden="true">00</span>` – Sources belong to no chapter (since 22.11.2026; before, they were the second section of 04 Contact). The invisible `00` keeps the title in line with the others; `site.js` reads it as "no chapter" and marks none in the menu while the notes are read. The numbered references stay: each tells the reader which source backs which line, and `^` leads back to it.
+- `<span class="no ghost" aria-hidden="true">00</span>` – Sources belong to no chapter (since 22.11.2026; before, they were the second section of 04 Contact). Contact carries the same invisible `00` since 01.12.2026. The invisible `00` keeps the title in line with the others; `site.js` reads it as "no chapter" and marks none in the menu while the notes are read. The numbered references stay: each tells the reader which source backs which line, and `^` leads back to it.
 - `<ol class="notes">` – ordered: note 1, note 2. Here the numbers are visible (CSS colors the `::marker`), and they match the superscripts because both come from the same list in `build.py`. The two videos cited in Brandible's Scope come first, because Experience comes before Education; the certificates follow as 3 to 6.
 - `<cite lang="de">` – a video note starts with the video's title: `<cite>` is the element for the title of a work, and browsers set it in italics. Both titles are German, so on the English page `lang="de"` tells a screen reader to switch voice. Then who published or aired it and when – "published 22 May 2024" on Brandible's YouTube channel, "aired 9 June 2024" on ProSieben – and the link, "Watch on YouTube", "Watch on Joyn", Joyn being ProSieben's streaming service. `hreflang="de"`, the videos being German.
 - `<li id="fn-ds">` – the jump target. CSS highlights the targeted note with the `:target` selector, so after the jump you see where you landed.
@@ -898,7 +902,7 @@ Not every reader renders the page. A search engine indexes its text, a parser pu
 
 - The arrows read "€6k €240k", now "€6k to €240k": the word sits in an `.sr-only` span inside the drawn arrow (see "Profile: text and results ledger").
 - The tree keys read "Scope marketing …", now "Scope: marketing …": the colon is text in the HTML (see "Experience: a reversed timeline").
-- The header read "01 Profile02 Experience03 Projects04 ContactENDE", now "01 Profile 02 Experience 03 Projects 04 Contact EN DE": whitespace between the items, which the flex containers ignore on screen (see "Navigation").
+- The header read "01 Profile02 Experience03 Projects04 ContactENDE", now "01 Profile 02 Experience 03 Projects Contact EN DE": whitespace between the items, which the flex containers ignore on screen (see "Navigation").
 
 The durations under the dates follow the same rule: the `<br>` keeps "10/2017 – 06/2023" and "5 years 9 months" apart. To see the result, select the ledger, copy it and paste it into a plain text editor.
 
