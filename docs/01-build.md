@@ -729,21 +729,31 @@ def page_id(path):
 
 ```python
 def t(c, text):
-    """Escape, draw arrows, set *words* in italics (words cited as words, as in a dictionary)."""
-    html = e(text).replace("→", f'<span class="arr">{ARROW_SVG}<span class="sr-only">{e(c["arrow"])}</span></span>')
+    """Escape, draw arrows, set *words* in italics (words cited as words, as in a dictionary). A figure pair around an
+    arrow – "€6k → €240k", "13,2 → 12,8 %" – stays on one line: before and after an arrow, a line could break."""
+    arrow = f'<span class="arr">{ARROW_SVG}<span class="sr-only">{e(c["arrow"])}</span></span>'
+    html = re.sub(r"(\S+) → (\S+(?: [€%])?)", lambda m: f'<span class="nw">{m[1]} {arrow} {m[2]}</span>', e(text))
+    html = html.replace("→", arrow)                    # an arrow without a figure on both sides: drawn, free to break
     lang = ' lang="en"' if c["lang"] != "en" else ""
     return re.sub(r"\*([^*]+)\*", rf"<i{lang}>\1</i>", html)
 ```
 
 - `t` for "text": the function for strings that may contain markers.
-- First line, part one: `e(text)` escapes the copy. Escaping first and inserting markup second is the central pattern of the whole file. The reverse order would escape your own `<span>` into visible `&lt;span&gt;`. `e()` leaves `→` and `*` untouched, so the markers survive.
-- First line, part two: `.replace("→", …)` swaps every arrow for a `<span class="arr">` holding two things: the SVG, which only draws, and the arrow's word in a `<span class="sr-only">` – "to", "auf" on the German page.
+- `arrow = …` – the HTML that stands in for every →: a `<span class="arr">` holding two things, the SVG, which only draws, and the arrow's word in a `<span class="sr-only">` – "to", "auf" on the German page.
   - `sr-only` ("screen reader only") is a CSS class that shrinks an element to one clipped pixel: invisible on screen, but still text. The hero prompt uses the same class for the motto (section 25), `offsite()` for "(opens in a new tab)" (section 20).
   - Why text and not an `aria-label`: a label exists only for assistive technology. Screen readers would still say "€6k to €240k", but everything that reads the page as text – copy and paste, search engines, tools that extract a profile from a page – would get "€6k €240k". As text, the word is there for all of them.
   - Nested quotes: the f-string is delimited by single quotes, so `c["arrow"]` inside it uses double quotes. Before Python 3.12, an expression inside an f-string could not reuse the outer quote character. The file alternates quote types throughout and runs unchanged on Python 3.11.
   - Even the short word goes through `e()`: it is copy like any other.
-- Second line: a conditional expression – `A if condition else B`. On non-English pages the italic words get `lang="en"`, because they are English words ("marketer", "tinkerer") and screen readers should pronounce them as such.
-- Third line: `re.sub(pattern, replacement, string)` replaces every match.
+- `e(text)` – the copy is escaped first, the markup inserted second: the central pattern of the whole file. The reverse order would escape your own `<span>` into visible `&lt;span&gt;`. `e()` leaves `→` and `*` untouched, so the markers survive.
+- `re.sub(r"(\S+) → (\S+(?: [€%])?)", …)` – every figure pair around an arrow goes into one `<span class="nw">` (since 01.12.2026):
+  - `(\S+)` – group 1, one or more characters that are not whitespace: the figure before the arrow, "€6k", "13,2". ` → ` is the arrow with its two spaces.
+  - `(\S+(?: [€%])?)` – group 2, the figure after the arrow, plus a space and € or % if one follows: German puts the unit after the number ("240.000 €", "12,8 %"). `(?: … )` groups without capturing; `?` makes the group optional. `nbsp()` turns that space into a no-break space only later, on the finished German page (section 29), so here it is still a plain space.
+  - The replacement is a function, a `lambda` that gets the match `m`: `m[1]` and `m[2]` are the two groups. A replacement string would read backslashes in the inserted HTML as escapes; a function never does.
+  - Why: the arrow is an inline-block, and a line may break on either side of one. Without the span, "€6k →" ended a line and "€240k" began the next – in English from 1024 to 1440 px, in German on desktop and at 360 px. The `nw` span sets `white-space: nowrap` (chapter 3), which takes those break opportunities away – the span the off-site links use for their last word (section 20) and the Posterlounge note for its dates (section 24).
+  - All six pairs on the two start pages are covered: the ledger and every Result line. Checked at 1440, 1280, 1024, 820, 412, 390 and 360 px: no arrow sits on another line than the figures beside it.
+- `html.replace("→", arrow)` – an arrow left over, without a figure directly before and after it, is drawn the same way, without the span. None is on the page today.
+- `lang = …` – a conditional expression – `A if condition else B`. On non-English pages the italic words get `lang="en"`, because they are English words ("marketer", "tinkerer") and screen readers should pronounce them as such.
+- Last line: `re.sub(pattern, replacement, string)` replaces every match.
   - Pattern `r"\*([^*]+)\*"`: `\*` is a literal asterisk (escaped, because `*` alone means "repeat"); `([^*]+)` captures one or more characters that are not asterisks as group 1; `\*` closes. Because `[^*]` cannot cross an asterisk, `*a* and *b*` yields two matches, not one long one.
   - Replacement `rf"<i{lang}>\1</i>"`: the `f` inserts `lang` now; the `r` (raw) keeps `\1` as backslash plus one, which `re` reads as "group 1". Without `r`, Python would turn `\1` into the invisible control character `chr(1)`.
 - Pitfall: any two asterisks in a string passed to `t()` become italics. A single asterisk is fine.

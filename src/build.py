@@ -134,7 +134,7 @@ CONTENT = {
              "ctx": "TÜV-certified electrical safety inspections (DGUV V3/V4), nationwide, 349 employees.",
              "tree": [("Team", "two – marketing and marketing assistance"),
                       ("Scope", "marketing, lead generation, design and automation, built from scratch – SEA, SEO, email marketing, events, employer branding"),
-                      ("Result", "inbound inquiries more than doubled year over year; new corporate identity incl. groundwork for an EUIPO trademark application")]},
+                      ("Result", "inbound inquiries more than doubled year over year; new corporate identity incl. groundwork for an EUIPO trademark application; project management in Asana introduced")]},
             {"id": "liora-mlops", "when": "05/2025 – 07/2025", "title": "MLOps Engineer training",
              "org": "Liora", "url": NOTES["mlops"]["course"], "with": "Université Paris 1 Panthéon-Sorbonne", "place": "Remote",
              "tree": [("Scope", "containers, orchestration, tracking, APIs and monitoring – Docker, Airflow, MLflow, FastAPI, Grafana"),
@@ -149,7 +149,7 @@ CONTENT = {
                       ("Result", "certified Data Scientist")]},
             {"id": "brandible", "when": "11/2023 – 12/2024", "title": "Head of Marketing", "org": "Brandible by KSi International", "url": "https://www.brandible.de/", "place": "Dresden",
              "ctx": "B2B promotional products for Germany, Austria and Switzerland.",
-             "tree": [("Team", "seven – three in marketing, four in graphic design"),
+             "tree": [("Team", "seven – three in marketing, four in graphic design; agencies for SEA and CRO"),
                       ("Scope", "SEO, performance marketing and lead generation for three online shops, one of them seasonal for Dresden Christstollen; "
                                 "CRM, marketing automation, photo and video production, incl. the organisation of a TV shoot"),
                       ("Result", "RoAS 7.6 → 7.8 with spend up 8.8% to €1.7m; Microsoft Advertising +45% revenue at a RoAS of 9.9; "
@@ -162,7 +162,7 @@ CONTENT = {
              "ctx": "Online shops for wall art, art prints and frames in more than 15 European countries.",
              "tree": [("Team", "six – five in marketing, one in design"),
                       ("Scope", "SEA, SEO, marketplaces, social media, creator relations and print partnerships; "
-                                "cross-channel reporting with Google Ads Scripts and Apps Script"),
+                                "reporting with Google Ads Scripts and Apps Script; training in performance marketing and data analysis for all teams"),
                       ("Result", "17 shops in 12 languages; media budget €6k → €240k a month at a RoAS of 4.0; Instagram followers 4.7k → 100k")],
              "path": ("Three promotions", [("09/2021", "Head of Marketing"), ("10/2020", "Senior Marketing Manager"),
                                              ("11/2018", "Online Marketing Manager"), ("10/2017", "SEO Manager Italy")],
@@ -170,14 +170,16 @@ CONTENT = {
             {"id": "immobiliare", "when": "05/2017 – 06/2017", "title": "Online Marketing Manager", "org": "Immobiliare.it", "url": "https://www.immobiliare.it/en/", "place": "Rome",
              "tree": [("Scope", "Google Ads and Microsoft Advertising; international marketing for portals such as LuxuryEstate")]},
             {"id": "youniversal", "when": "10/2014 – 04/2017", "title": "Online Marketing Manager", "org": "YOUniversal Media", "url": "https://www.youniversal.com/", "place": "Rome",
-             "tree": [("Scope", "client and in-house accounts for DE, FR, IT, SE, UK and US – search, social and native; lead generation, app install and retargeting campaigns"),
-                      ("Result", "€1.1m ad spend in twelve months; 6.6m clicks at an average CPC of €0.17")]},
+             "tree": [("Scope", "client and in-house accounts for DE, FR, IT, SE, UK and US – search, social and native; "
+                                "traffic building and lead generation for OmniAuto, Translated.net and AOL; a marketing audit for Verisure Italy"),
+                      ("Result", "€1.1m ad spend in twelve months; 6.6m clicks at a CPC of €0.17; "
+                                 "introduced company-wide certification training for Google AdWords (now Google Ads) and four more platforms")]},
             {"id": "freelance", "when": "2013 – 2020", "nodur": True, "title": "Freelance: websites, design, translation", "org": "Alongside employment",
              "tree": [("Scope", "WordPress websites incl. photography and copy in three languages; logos, catalogues and posters "
                                 "in Adobe Creative Cloud; translations via TextMaster"),
                       ("Result", "websites for a music school and a kiteboarding school in Rome")]},
             {"id": "rome-2010-2014", "when": "10/2010 – 09/2014", "title": "Marketing, market research, export", "org": "Six companies", "place": "Rome",
-             "tree": [("Scope", "web design, online marketing, lead generation; export promotion and brand protection; "
+             "tree": [("Scope", "web design, online marketing, lead generation; export promotion for the German Federal Ministry for Economic Affairs, brand protection; "
                                 "competitive intelligence, OSINT, primary and secondary research")],
              "positions": ("Six positions", [
                  ("09/2014", "Business Development Specialist", "3D2B", "http://www.3d2b.com/"),
@@ -256,7 +258,7 @@ CONTENT = {
              "ctx": "TÜV-zertifizierte Prüfungen der elektrischen Sicherheit (DGUV V3/V4), bundesweit, 349 Mitarbeitende.",
              "tree": [("Team", "zwei Personen – Marketing und Marketingassistenz"),
                       ("Scope", "Marketing, Leadgenerierung, Design und Automatisierung von Grund auf aufgebaut – SEA, SEO, E-Mail-Marketing, Events, Employer Branding"),
-                      ("Result", "Anfragen im Jahresvergleich mehr als verdoppelt; neue Corporate Identity samt Grundlage der EUIPO-Markenanmeldung")]},
+                      ("Result", "Anfragen im Jahresvergleich mehr als verdoppelt; neue Corporate Identity samt Grundlage der EUIPO-Markenanmeldung; Projektmanagement mit Asana eingeführt")]},
             {"id": "liora-mlops", "when": "05/2025 – 07/2025", "title": "Weiterbildung MLOps Engineer",
              "org": "Liora", "url": NOTES["mlops"]["course"], "with": "Université Paris 1 Panthéon-Sorbonne", "place": "Remote",
              "tree": [("Scope", "Container, Orchestrierung, Tracking, APIs und Monitoring – Docker, Airflow, MLflow, FastAPI, Grafana"),
@@ -271,7 +273,7 @@ CONTENT = {
                       ("Result", "zertifizierter Data Scientist")]},
             {"id": "brandible", "when": "11/2023 – 12/2024", "title": "Marketingleiter", "org": "Brandible by KSi International", "url": "https://www.brandible.de/", "place": "Dresden",
              "ctx": "B2B-Werbeartikel für Deutschland, Österreich und die Schweiz.",
-             "tree": [("Team", "sieben Personen – drei im Marketing, vier in der Grafik"),
+             "tree": [("Team", "sieben Personen – drei im Marketing, vier in der Grafik; Agenturen für SEA und CRO"),
                       ("Scope", "SEO, Performance Marketing und Leadgenerierung für drei Online-Shops, darunter ein saisonaler für Dresdner Christstollen; "
                                 "CRM, Marketing Automation, Foto- und Videoproduktion inkl. Organisation eines TV-Drehs"),
                       ("Result", "KUR 13,2 → 12,8 % bei 8,8 % mehr Budget (1,7 Mio. €); Microsoft Advertising +45 % Umsatz bei einer KUR von 10,1 %; "
@@ -284,7 +286,7 @@ CONTENT = {
              "ctx": "Online-Shops für Wandbilder, Kunstdrucke und Rahmen in über 15 europäischen Ländern.",
              "tree": [("Team", "sechs Personen – fünf im Marketing, eine in der Grafik"),
                       ("Scope", "SEA, SEO, Marktplätze, Social Media, Creator Relations und Print-Kooperationen; "
-                                "kanalübergreifendes Reporting mit Google Ads Scripts und Apps Script"),
+                                "Reporting mit Google Ads Scripts und Apps Script; Schulungen zu Performance Marketing und Datenanalyse für alle Teams"),
                       ("Result", "17 Shops in 12 Sprachen; Mediabudget 6.000 → 240.000 € im Monat bei einer KUR von 25 %; Instagram-Follower 4.700 → 100.000")],
              "path": ("Drei Beförderungen", [("09/2021", "Head of Marketing"), ("10/2020", "Senior Marketing Manager"),
                                                  ("11/2018", "Online Marketing Manager"), ("10/2017", "SEO Manager Italien")],
@@ -292,14 +294,16 @@ CONTENT = {
             {"id": "immobiliare", "when": "05/2017 – 06/2017", "title": "Online Marketing Manager", "org": "Immobiliare.it", "url": "https://www.immobiliare.it/", "place": "Rom",
              "tree": [("Scope", "Google Ads und Microsoft Advertising; internationales Marketing für Portale wie LuxuryEstate")]},
             {"id": "youniversal", "when": "10/2014 – 04/2017", "title": "Online Marketing Manager", "org": "YOUniversal Media", "url": "https://www.youniversal.com/", "place": "Rom",
-             "tree": [("Scope", "Kunden- und In-House-Accounts für DE, FR, IT, SE, UK und US – Search, Social und Native; Leadgenerierung, App-Install- und Retargeting-Kampagnen"),
-                      ("Result", "1,1 Mio. € Werbeausgaben in zwölf Monaten; 6,6 Mio. Klicks bei durchschnittlich 0,17 € CPC")]},
+             "tree": [("Scope", "Kunden- und In-House-Accounts für DE, FR, IT, SE, UK und US – Search, Social und Native; "
+                                "Traffic Building und Leadgenerierung für OmniAuto, Translated.net und AOL; Marketing-Audit für Verisure in Italien"),
+                      ("Result", "1,1 Mio. € Werbeausgaben in zwölf Monaten; 6,6 Mio. Klicks bei 0,17 € CPC; "
+                                 "unternehmensweite Zertifizierungsschulung für Google AdWords (heute Google Ads) und vier weitere Plattformen eingeführt")]},
             {"id": "freiberuflich", "when": "2013 – 2020", "nodur": True, "title": "Freiberuflich: Websites, Design, Übersetzung", "org": "Neben der Anstellung",
              "tree": [("Scope", "WordPress-Websites inkl. Fotografie und Texten in drei Sprachen; Logos, Kataloge und Plakate "
                                 "mit Adobe Creative Cloud; Übersetzungen über TextMaster"),
                       ("Result", "Websites für eine Musikschule und eine Kiteboarding-Schule in Rom")]},
             {"id": "rom-2010-2014", "when": "10/2010 – 09/2014", "title": "Marketing, Marktforschung, Export", "org": "Sechs Unternehmen", "place": "Rom",
-             "tree": [("Scope", "Webdesign, Online-Marketing, Leadgenerierung; Exportförderung und Brand Protection; "
+             "tree": [("Scope", "Webdesign, Online-Marketing, Leadgenerierung; Exportförderung für das Bundeswirtschaftsministerium, Brand Protection; "
                                 "Competitive Intelligence, OSINT, Primär- und Sekundärforschung")],
              "positions": ("Sechs Stationen", [
                  ("09/2014", "Business Development Specialist", "3D2B", "http://www.3d2b.com/"),
@@ -454,8 +458,11 @@ def num(key):
 
 
 def t(c, text):
-    """Escape, draw arrows, set *words* in italics (words cited as words, as in a dictionary)."""
-    html = e(text).replace("→", f'<span class="arr">{ARROW_SVG}<span class="sr-only">{e(c["arrow"])}</span></span>')
+    """Escape, draw arrows, set *words* in italics (words cited as words, as in a dictionary). A figure pair around an
+    arrow – "€6k → €240k", "13,2 → 12,8 %" – stays on one line: before and after an arrow, a line could break."""
+    arrow = f'<span class="arr">{ARROW_SVG}<span class="sr-only">{e(c["arrow"])}</span></span>'
+    html = re.sub(r"(\S+) → (\S+(?: [€%])?)", lambda m: f'<span class="nw">{m[1]} {arrow} {m[2]}</span>', e(text))
+    html = html.replace("→", arrow)                    # an arrow without a figure on both sides: drawn, free to break
     lang = ' lang="en"' if c["lang"] != "en" else ""
     return re.sub(r"\*([^*]+)\*", rf"<i{lang}>\1</i>", html)
 
