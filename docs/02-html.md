@@ -470,8 +470,8 @@ The section opens with the word "marketinkerer", set like an entry in a dictiona
 <p>Online marketing since 2010 – leadership roles at four companies, with marketing and design teams of up to nine people in e-commerce and B2B. Certified Data Scientist and MLOps Engineer.</p>
 <dl class="ledger" aria-label="Selected results">
 <div><dt>Leads &gt; 2×</dt><dd>inbound inquiries year over year<br><a href="#e-service-check">E+SERVICE+CHECK<span class="jmp"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v10.7M3.4 8.8 8 13.4l4.6-4.6"/></svg></span></a></dd></div>
-<div><dt>RoAS 7.6 <span class="arr"><svg viewBox="0 0 16 10" aria-hidden="true" focusable="false"><path d="M1 5h13.5M10 1.2 14 5l-4 3.8"/></svg><span class="sr-only">to</span></span> 7.8</dt><dd>with spend up 8.8% to €1.7m<br><a href="#brandible">Brandible<span class="jmp">…</span></a></dd></div>
-<div><dt>Media budget €6k <span class="arr">…<span class="sr-only">to</span></span> €240k</dt><dd>per month, at a RoAS of 4.0<br><a href="#posterlounge">Posterlounge<span class="jmp">…</span></a></dd></div>
+<div><dt>RoAS <span class="nw">7.6 <span class="arr"><svg viewBox="0 0 16 10" aria-hidden="true" focusable="false"><path d="M1 5h13.5M10 1.2 14 5l-4 3.8"/></svg><span class="sr-only">to</span></span> 7.8</span></dt><dd>with spend up 8.8% to €1.7m<br><a href="#brandible">Brandible<span class="jmp">…</span></a></dd></div>
+<div><dt>Media budget <span class="nw">€6k <span class="arr">…<span class="sr-only">to</span></span> €240k</span></dt><dd>per month, at a RoAS of 4.0<br><a href="#posterlounge">Posterlounge<span class="jmp">…</span></a></dd></div>
 </dl>
 ```
 
@@ -494,6 +494,7 @@ The company link:
 The drawn arrow:
 
 - `<span class="arr">` – the arrow → is not part of the Atkinson Hyperlegible font. A text arrow would come from a fallback font and look foreign, so `build.py` (function `t()`) replaces every → in the copy with this drawn version.
+- `<span class="nw">` around the figure pair – "€6k → €240k" as one unit (since 01.12.2026). The drawn arrow is an inline-block, and a line may break on either side of one; "€6k →" ended a line and "€240k" began the next. With `white-space: nowrap` the pair moves to the next line whole. The same span wraps every pair in the Result lines.
 - `<svg … aria-hidden="true">` – the drawing, hidden from assistive technology.
 - `<span class="sr-only">to</span>` – the arrow's word as text, invisible on screen (the `.sr-only` class from the hero). A screen reader reads "€6k to €240k"; a text arrow would be read as "right arrow", which makes no sentence. Because the word is real text, everything else that reads the page as text gets the same sentence: a copy and paste, a search engine, a parser. An `aria-label` on the span would serve screen readers only – it is not text, and a copy would read "€6k €240k", two figures with nothing between them. The German page uses `auf`: "6.000 auf 240.000 €".
 - The path `M1 5h13.5M10 1.2 14 5l-4 3.8`, in a 16 × 10 `viewBox`, command by command:
@@ -546,11 +547,11 @@ The drawn arrow:
 ```html
 <ol class="roles" reversed>
 <li class="role" id="e-service-check">
-<p class="when">since 11/2025<br><span class="dur" data-from="2025-11" data-units="year,years,month,months">1 year 1 month</span></p>
+<p class="when">since 11/2025<br><span class="dur" data-from="2025-11" data-units="year,years,month,months">1 year 2 months</span></p>
 <div>
 <h3>Head of Marketing</h3>
 <p class="org"><a href="https://www.e-service-check.de/" target="_blank" rel="noopener"><span class="nw">E+SERVICE+CHECK<span class="newtab">…</span></span></a>&nbsp;<span class="place">· Laucha</span></p>
-<p class="ctx">TÜV-certified electrical safety inspections (DGUV V3/V4), nationwide, 349 employees.</p><ul class="tree"><li><span class="k">Team:</span> two – marketing and marketing assistance</li><li><span class="k">Scope:</span> marketing, lead generation, design and automation, built from scratch – SEA, SEO, email marketing, events, employer branding</li><li><span class="k">Result:</span> inbound inquiries more than doubled year over year; new corporate identity incl. groundwork for an EUIPO trademark application</li></ul>
+<p class="ctx">TÜV-certified electrical safety inspections (DGUV V3/V4), nationwide, 349 employees.</p><ul class="tree"><li><span class="k">Team:</span> two – marketing and marketing assistance</li><li><span class="k">Scope:</span> marketing, lead generation, design and automation, built from scratch – SEA, SEO, email marketing, events, employer branding</li><li><span class="k">Result:</span> inbound inquiries more than doubled year over year; new corporate identity incl. groundwork for an EUIPO trademark application; project management in Asana introduced</li></ul>
 </div>
 </li>
 …
@@ -566,7 +567,7 @@ Eleven entries; the first stands for all.
 - `<p class="when">` – the period, in the left column on wide screens, and under it the role's length.
 - `<br>` – puts the duration on a line of its own. It also keeps dates and duration apart in plain text: text extraction turns a `<br>` into a line break, so the two do not run together as "since 11/20251 year".
 - `<span class="dur">1 year</span>` – the duration in full words, "5 years 9 months" rather than abbreviations to decode; German "5 Jahre 9 Monate". It is counted like LinkedIn counts: first and last month included, so 10/2017 – 06/2023 makes 69 months, 5 years 9 months. `build.py` reads the dates from the period (`months()`) and writes the words (`duration()`, with the singular and plural from the key `dur` of each language). The CSS sets the line a little smaller.
-- `data-from="2025-11"` and `data-units="year,years,month,months"` – only on the role that is still running, the one whose period has a single date. The build counts it up to the build date, so the "1 year 1 month" in the file is the count of the build day, 17 November 2026. `site.js` recounts it from `data-from` when the page loads, with the words from `data-units` – the German page carries `Jahr,Jahre,Monat,Monate`, so the script itself contains no language. The duration never goes stale between two uploads; without JavaScript, the build's count stands.
+- `data-from="2025-11"` and `data-units="year,years,month,months"` – only on the role that is still running, the one whose period has a single date. The build counts it up to the build date, so the "1 year 2 months" in the file is the count of the build day, 1 December 2026. `site.js` recounts it from `data-from` when the page loads, with the words from `data-units` – the German page carries `Jahr,Jahre,Monat,Monate`, so the script itself contains no language. The duration never goes stale between two uploads; without JavaScript, the build's count stands.
 - `<div>` – groups everything else into the right column, so the CSS grid gets exactly two columns: date | details.
 - `<h3>` – the job title. As a heading, every role is reachable through heading navigation.
 - `<a href="https://www.e-service-check.de/" target="_blank" rel="noopener">` – the company name links to its website, in a new tab; the next section takes the link apart. All seven roles at a company link it; the two Liora trainings link the course page of each (below), and the 2010–2014 entry links five of its six companies behind its disclosure. The freelance entry links nothing: the client sites are offline. The names carry no legal form – "E+SERVICE+CHECK", not "E+SERVICE+CHECK GmbH": the names people know, and the ↗ already leads to the website.
@@ -648,7 +649,7 @@ The heading of the role names the last title, Head of Marketing. The way there t
 <div>
 <h3>Marketing, market research, export</h3>
 <p class="org">Six companies&nbsp;<span class="place">· Rome</span></p>
-<ul class="tree"><li><span class="k">Scope:</span> web design, online marketing, lead generation; export promotion and brand protection; competitive intelligence, OSINT, primary and secondary research</li></ul>
+<ul class="tree"><li><span class="k">Scope:</span> web design, online marketing, lead generation; export promotion for the German Federal Ministry for Economic Affairs, brand protection; competitive intelligence, OSINT, primary and secondary research</li></ul>
 <details class="more">
 <summary>Six positions</summary>
 <ol class="tree" reversed><li>Business Development Specialist&nbsp;<span class="muted">· <a href="http://www.3d2b.com/" target="_blank" rel="noopener"><span class="nw">3D2B<span class="newtab">…</span></span></a></span><br><span class="at">09/2014&nbsp;· 1 month</span></li><li>Marketing Consultant&nbsp;<span class="muted">· <a href="https://it.sbsbusiness.eu/" target="_blank" rel="noopener">SBS systems for business <span class="nw">solutions<span class="newtab">…</span></span></a></span><br><span class="at">04/2014 – 08/2014&nbsp;· 5 months</span></li>…</ol>
