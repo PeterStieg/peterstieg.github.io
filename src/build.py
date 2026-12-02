@@ -55,11 +55,12 @@ HOME = {code: home for code, _, _, home in LANGS}
 
 # P as in Peter – English in every language, like M³ and F³.
 P4 = ["Performance", "Pipelines", "Pixels", "People"]
-# four chapters, like the parts of a slide deck: the first section of each is numbered and linked in the menu,
+# three chapters, like the parts of a slide deck: the first section of each is numbered and linked in the menu,
 # the sections after it belong to it – P⁴ and Languages to Profile, Education to Experience
-CHAPTERS = {"profile": ["skills", "languages"], "experience": ["education"], "projects": [], "contact": []}
-# page order: profile, skills, languages, experience … – Sources close the page in no chapter: footnotes from all four lead there
-SECTIONS = [k for first, rest in CHAPTERS.items() for k in (first, *rest)] + ["sources"]
+CHAPTERS = {"profile": ["skills", "languages"], "experience": ["education"], "projects": []}
+# page order: profile, skills, languages, experience … – Contact and Sources close the page in no chapter: Contact has
+# its own button in the header, Sources collect the footnotes from all three
+SECTIONS = [k for first, rest in CHAPTERS.items() for k in (first, *rest)] + ["contact", "sources"]
 
 # Footnotes: verification links (QR codes on the Liora diplomas, thekey.career, edX), plus course pages where they exist.
 # "title": one string, or one per language; "when": which date label (issued | completed), default issued;
@@ -107,7 +108,7 @@ CONTENT = {
         "jump": {"label": "Sections", "menu": "All sections", "up": "Up: %s", "down": "Down: %s"},
         "desc": "Head of Marketing, based in Leipzig. Four leadership roles in e-commerce and B2B, teams of up to nine, up to €240k media budget a month.",
         "skip": "Skip to content",
-        "nav": [("profile", "Profile"), ("experience", "Experience"), ("projects", "Projects"), ("contact", "Contact")],
+        "nav": [("profile", "Profile"), ("experience", "Experience"), ("projects", "Projects")],
         "sec": {"profile": "Profile", "languages": "Languages", "experience": "Experience", "projects": "Projects",
                 "education": "Education", "contact": "Contact", "sources": "Sources"},
         "entry": {"hw": "mar·ke·tin·ker·er", "pos": "noun", "ety": "[*marketer* × *tinkerer*]",
@@ -229,7 +230,7 @@ CONTENT = {
         "jump": {"label": "Abschnitte", "menu": "Alle Abschnitte", "up": "Nach oben: %s", "down": "Nach unten: %s"},
         "desc": "Marketingleiter aus Leipzig. Vier Führungsrollen in E-Commerce und B2B, Teams bis neun Personen, bis 240.000 € Mediabudget im Monat.",
         "skip": "Zum Inhalt springen",
-        "nav": [("profil", "Profil"), ("werdegang", "Werdegang"), ("projekte", "Projekte"), ("kontakt", "Kontakt")],
+        "nav": [("profil", "Profil"), ("werdegang", "Werdegang"), ("projekte", "Projekte")],
         "sec": {"profile": "Profil", "languages": "Sprachen", "experience": "Werdegang", "projects": "Projekte",
                 "education": "Ausbildung", "contact": "Kontakt", "sources": "Quellen"},
         "ids": {"profile": "profil", "skills": "kompetenzen", "languages": "sprachen", "experience": "werdegang",
@@ -450,7 +451,7 @@ def note_title(c, note):
 
 
 def num(key):
-    """Chapter number of a section, '01'–'04': its own if it opens a chapter, else that of the chapter it belongs to."""
+    """Chapter number of a section, '01'–'03': its own if it opens a chapter, else that of the chapter it belongs to."""
     for i, (first, rest) in enumerate(CHAPTERS.items(), 1):
         if key == first or key in rest:
             return f"{i:02d}"
@@ -550,6 +551,8 @@ def topbar(c, start=True, langs=True):
     # number as on the heading; data-label: CSS reserves the bold width, so marking the current section does not shift the menu
     links = "\n".join(f'<a class="sect" href="{to}#{i}"><span class="no" aria-hidden="true">{num(keys[i])}</span> '
                      f'<span class="label" data-label="{e(t)}">{e(t)}</span></a>' for i, t in c["nav"])
+    # Contact: outside the numbering, a button after the chapters – on phones it hides where the jump control's list has it
+    contact = f'<a class="contact{"" if start else " solo"}" href="{to}#{sid(c, "contact")}">{e(c["sec"]["contact"])}</a>'
     switch = lang_switch(c, langs if isinstance(langs, dict) else None, start) if langs else ""
     # the wordmark the hero name docks into – invisible, it only gives site.js the target to measure
     word = f'<span class="word" aria-hidden="true"><span class="caret">&gt;_</span><span class="name">{NAME}</span></span>' if start else ""
@@ -558,6 +561,7 @@ def topbar(c, start=True, langs=True):
 <div class="wrap">
 <a class="home" href="{'#top' if start else to}">{word}{LOCKUP}</a>
 <nav class="nav" aria-label="{e(c['aria_main'])}">{links}
+{contact}
 {switch}
 {theme_switch(c)}</nav>
 </div>
@@ -624,7 +628,7 @@ def offsite(c, url, text, attrs="", mark=OUT_SVG, kind=""):
 
 def chapter_no(key):
     """The number before a section title: visible if the section opens a chapter, invisible (.ghost) for the rest,
-    so the titles line up. Sources, in no chapter, hold the place with 00 – site.js marks no chapter there."""
+    so the titles line up. Contact and Sources, in no chapter, hold the place with 00 – site.js marks no chapter there."""
     ghost = "" if key in CHAPTERS else " ghost"
     return f'<span class="no{ghost}" aria-hidden="true">{num(key) or "00"}</span> '
 
@@ -679,8 +683,10 @@ def jump(c):
     site.js points up and down at the section above and below and shows the chapter number in the middle.
     Without JavaScript: up goes to the top, the menu works (details), down is hidden."""
     j = c["jump"]
-    items = "".join(f'<li><a href="#{sid(c, k)}" data-t="{"P⁴" if k == "skills" else e(c["sec"][k])}">'
-                    f'{chapter_no(k)}{title_of(c, k)}</a></li>\n' for k in SECTIONS)
+    order = [k for k in SECTIONS if k != "contact"] + ["contact"]   # Contact last, under a rule – outside the numbering
+    li = {"contact": ' class="contact"'}
+    items = "".join(f'<li{li.get(k, "")}><a href="#{sid(c, k)}" data-t="{"P⁴" if k == "skills" else e(c["sec"][k])}">'
+                    f'{chapter_no(k)}{title_of(c, k)}</a></li>\n' for k in order)
     return f"""<nav class="jump" aria-label="{e(j['label'])}" data-up="{e(j['up'])}" data-down="{e(j['down'])}" data-top="{e(c['to_top'])}">
 <a class="up" href="#top" aria-label="{e(c['to_top'])}" title="{e(c['to_top'])}">{UP_SVG}</a>
 <details class="menu">
