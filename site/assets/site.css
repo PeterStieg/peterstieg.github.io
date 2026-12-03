@@ -288,6 +288,7 @@ html:not(.js) .themes { display: none; }
    The other sections of a chapter carry the same number invisibly (.ghost), so their titles line up with it. */
 .sec > h2 .no { color: var(--accent); font-weight: 400; font-variant-numeric: tabular-nums; }
 .sec > h2 .ghost { visibility: hidden; }
+.no[data-no]::before { content: attr(data-no); }   /* drawn, not in the text: headings and the jump control's list */
 .body { max-width: 42rem; container: body / inline-size; }   /* its grids switch on its own width, not the window's */
 /* line breaks: headings in lines of even length, paragraphs without a lone word on the last line.
    Not the section headings (the phone bar has a background) and not the hero's name (one line). Ignored where unsupported. */

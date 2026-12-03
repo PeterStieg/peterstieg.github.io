@@ -731,10 +731,12 @@ def page_id(path):
 ```python
 def t(c, text):
     """Escape, draw arrows, set *words* in italics (words cited as words, as in a dictionary). A figure pair around an
-    arrow – "€6k → €240k", "13,2 → 12,8 %" – stays on one line: before and after an arrow, a line could break."""
+    arrow – "€6k → €240k", "13,2 → 12,8 %" – stays on one line: before and after an arrow, a line could break. So does
+    e-commerce, which would break at its hyphen – the plain text keeps the normal hyphen, so searches still match."""
     arrow = f'<span class="arr">{ARROW_SVG}<span class="sr-only">{e(c["arrow"])}</span></span>'
     html = re.sub(r"(\S+) → (\S+(?: [€%])?)", lambda m: f'<span class="nw">{m[1]} {arrow} {m[2]}</span>', e(text))
     html = html.replace("→", arrow)                    # an arrow without a figure on both sides: drawn, free to break
+    html = re.sub(r"\b([Ee]-[Cc]ommerce)\b", r'<span class="nw">\1</span>', html)   # E-Commerce too
     lang = ' lang="en"' if c["lang"] != "en" else ""
     return re.sub(r"\*([^*]+)\*", rf"<i{lang}>\1</i>", html)
 ```
@@ -753,6 +755,12 @@ def t(c, text):
   - Why: the arrow is an inline-block, and a line may break on either side of one. Without the span, "€6k →" ended a line and "€240k" began the next – in English from 1024 to 1440 px, in German on desktop and at 360 px. The `nw` span sets `white-space: nowrap` (chapter 3), which takes those break opportunities away – the span the off-site links use for their last word (section 20) and the Posterlounge note for its dates (section 24).
   - All six pairs on the two start pages are covered: the ledger and every Result line. Checked at 1440, 1280, 1024, 820, 412, 390 and 360 px: no arrow sits on another line than the figures beside it.
 - `html.replace("→", arrow)` – an arrow left over, without a figure directly before and after it, is drawn the same way, without the span. None is on the page today.
+- `re.sub(r"\b([Ee]-[Cc]ommerce)\b", …)` – "e-commerce", and the German "E-Commerce", goes into the same `nw` span (since 03.12.2026). A hyphen is a break opportunity: at 390 px the English profile broke after "e-", the German one on desktop from 768 to 1440 px.
+  - `\b` – a word boundary: the match starts and ends at the edge of a word. "E-Commerce-Betrieb" still matches – the hyphen after it is not part of a word –, and the line may break there, after the whole word.
+  - `[Ee]`, `[Cc]` – either case, one pattern for both pages. `\1` puts the matched word back as it was written.
+  - A no-break hyphen (U+2011) would do the same on screen, but it is another character: a search for "e-commerce" would not find it, and plain text would carry it into every copy. The span changes the layout only.
+  - In visible copy only: `t()` is not used for the description, the `<meta>` tags or links (`REPO_DS` has e-commerce in its address).
+  - Three places on each page – the profile, SportSpar's Scope, the Rakuten card. Profile and project cards go through `t()` since then (section 25); both had used `e()`, and neither has an arrow or an asterisk, so nothing else changes. Checked at 1440, 1280, 1024, 768, 412, 390, 375, 360 and 320 px: every occurrence on one line.
 - `lang = …` – a conditional expression – `A if condition else B`. On non-English pages the italic words get `lang="en"`, because they are English words ("marketer", "tinkerer") and screen readers should pronounce them as such.
 - Last line: `re.sub(pattern, replacement, string)` replaces every match.
   - Pattern `r"\*([^*]+)\*"`: `\*` is a literal asterisk (escaped, because `*` alone means "repeat"); `([^*]+)` captures one or more characters that are not asterisks as group 1; `\*` closes. Because `[^*]` cannot cross an asterisk, `*a* and *b*` yields two matches, not one long one.
@@ -1120,17 +1128,21 @@ A small helper for headings: the chapter number in front.
 ```python
 def chapter_no(key):
     """The number before a section title: visible if the section opens a chapter, invisible (.ghost) for the rest,
-    so the titles line up. Contact and Sources, in no chapter, hold the place with 00 – site.js marks no chapter there."""
+    so the titles line up. Contact and Sources, in no chapter, hold the place with 00 – site.js marks no chapter there.
+    The number sits in data-no and CSS draws it: plain text, search snippets and CV parsers read the titles alone."""
     ghost = "" if key in CHAPTERS else " ghost"
-    return f'<span class="no{ghost}" aria-hidden="true">{num(key) or "00"}</span> '
+    return f'<span class="no{ghost}" data-no="{num(key) or "00"}" aria-hidden="true"></span> '
 ```
 
 - The number before a section title, as a finished span. Two places show it: the section headings (`section()`, section 22) and the list in the jump control (section 23). Both call this one function, so the two can never disagree.
 - `ghost` – a second class for the sections that do not open a chapter (P⁴, Languages, Education, Contact, Sources). `key in CHAPTERS` checks the dict's keys only, so it is true just for the three chapter openers.
-- The span holds the number from `num(key)` (section 12). P⁴ gets `<span class="no ghost">01</span>`: the number of its chapter, which the CSS makes invisible. It still takes up its width, so "P⁴" starts exactly where "Profile" does – an outline, without any measuring.
-  - `num(key) or "00"` – Contact and Sources belong to no chapter, and `num()` returns `""`. `or` takes the right side when the left is empty: an invisible `00` keeps "Contact" and "Sources" in line with every other title, in the headings and in the jump control's list. Visible, it would read as a chapter before 01; hidden, it only holds the place. `site.js` reads the 00 as "no chapter": the menu marks none while Contact or Sources are read, and the jump control shows its section icon instead of a number (chapter 4, You are here).
+- The span carries the number from `num(key)` (section 12) in its `data-no` attribute and is itself empty; the CSS draws the number in front of it (`.no[data-no]::before { content: attr(data-no); }`, chapter 3). P⁴ gets `<span class="no ghost" data-no="01" …></span>`: the number of its chapter, which the CSS makes invisible. It still takes up its width, so "P⁴" starts exactly where "Profile" does – an outline, without any measuring.
+  - Why an attribute (since 03.12.2026): as text, the invisible numbers were in the page's plain text – search snippets, CV parsers and anything else that reads the HTML without its CSS got "00 Contact", "01 P⁴", "02 Education", in the headings and in the jump control's list. Screen readers skipped them already. Text drawn by CSS (`content`) is not part of the document's text: it is not copied, not indexed as text, and not read by those tools.
+  - The visible numbers go the same way – one way to write a number, one CSS rule. Their place in the plain text was fine either way; "Profile" instead of "01 Profile" loses nothing.
+  - Nothing changes on screen: the drawn number has the same font, colour and width as the text before. Headings and the jump control's list were compared before and after at 1280 and 390 px, light and dark, in both languages – identical to the pixel.
+  - `num(key) or "00"` – Contact and Sources belong to no chapter, and `num()` returns `""`. `or` takes the right side when the left is empty: an invisible `00` keeps "Contact" and "Sources" in line with every other title, in the headings and in the jump control's list. Visible, it would read as a chapter before 01; hidden, it only holds the place. `site.js` reads the 00 as "no chapter": the menu marks none while Contact or Sources are read, and the jump control shows its section icon instead of a number (chapter 4, You are here). It reads the attribute, not the text.
   - `aria-hidden="true"` – screen readers skip the number and announce "Profile", not "zero one Profile". The number is a visual signpost; the order of headings already carries the structure.
-  - The space after `</span>` sits outside the span, so the plain text of the heading still reads "01 Profile" for search engines and copy-paste.
+  - The space after `</span>` sits outside the span and keeps the gap between number and title. In the plain text the heading reads " Profile" – the leading space is dropped wherever text is collapsed.
 
 ---
 
@@ -1490,7 +1502,7 @@ def page(c):
     led = "".join(f'<div><dt>{t(c, a)}</dt><dd>{e(b)}<br><a href="#{k}">{e(COMPANIES[k])}'
                   f'<span class="jmp">{DOWN_SVG}</span></a></dd></div>\n' for a, b, k in c["ledger"])
     out.append(section(c, "profile", e(s["profile"]),
-                       f'{entry}<p>{e(c["profile"])}</p>\n<dl class="ledger" aria-label="{e(c["ledger_label"])}">\n{led}</dl>\n'))
+                       f'{entry}<p>{t(c, c["profile"])}</p>\n<dl class="ledger" aria-label="{e(c["ledger_label"])}">\n{led}</dl>\n'))
 ```
 
 - `d = c["entry"]` – a short local name.
@@ -1504,7 +1516,7 @@ def page(c):
   - `<span class="jmp">{DOWN_SVG}</span>` – a small ↓ after the name, inside the link. The CSS sets it superscript and in the accent color, like the footnote numbers: a mark that says "this link stays on this page and leads down". The ↗ says the opposite – by convention it marks a link that leaves the site, and the page uses it that way, muted, after every such link (section 20). The SVG is `aria-hidden`, so the link's name stays the company's name. The link's underline does not run under the arrow: the span is an inline-block, and text decoration does not reach into inline-blocks (chapter 3).
   - `<br>` instead of a separator: the company always starts its own line, so all three results are equally long – two lines under the figure on every screen from 360px up. In plain text the `<br>` becomes a line break, so a parser still gets context and company apart.
   - Pitfalls: a key missing from `COMPANIES` raises `KeyError` – loud. A key that no role carries as its `id` is silent: the link points at nothing and does not scroll.
-- `section(…)` – heading escaped, body = entry + profile paragraph + results list with its own `aria-label`.
+- `section(…)` – heading escaped, body = entry + profile paragraph + results list with its own `aria-label`. The profile paragraph goes through `t()` (since 03.12.2026), which keeps "e-commerce" whole on a phone (section 13).
 
 ### P⁴
 
@@ -1581,12 +1593,13 @@ def page(c):
         lis = []
         for name, text, stack, links in items:
             ln = "".join(f' · {offsite(c, url, e(label))}' for label, url in links)
-            lis.append(f'<li id="{slugify(name)}"><h4>{e(name)}</h4><p>{e(text)}</p><p class="stack">{e(stack)}{ln}</p></li>\n')
+            lis.append(f'<li id="{slugify(name)}"><h4>{e(name)}</h4><p>{t(c, text)}</p><p class="stack">{e(stack)}{ln}</p></li>\n')
         groups.append(f'<div class="group"><h3>{e(gt)}</h3>\n<ul class="projects">\n{"".join(lis)}</ul></div>\n')
     out.append(section(c, "projects", e(s["projects"]), "".join(groups)))
 ```
 
 - Two nested loops: groups (`gt` = group title), then projects within a group.
+- `t(c, text)` – the card text goes through `t()` (since 03.12.2026), for "e-commerce" in the Rakuten card (section 13). Name and stack stay with `e()`.
 - `for name, text, stack, links in items` – each project is a 4-tuple. A tuple with three or five values raises `ValueError`.
 - `ln` – a ` · ` and a link per (label, URL) pair: "GitHub · Demo" for the capstones. Both lead off the site, to GitHub and Streamlit, so `offsite()` writes them (section 20), with the label escaped first. "GitHub" and "Demo" are single words: the whole label and its ↗ share the no-wrap span. For an empty list the generator yields nothing and `"".join` returns `""`, so projects without links need no special case. The ` · ` separators get glued by `dots()` later.
 - The section body is the joined groups alone, under a plain heading like every other section's.
@@ -1868,7 +1881,7 @@ TORCH = [
     (".sec > h2", '<h2 id="h-{i}">', 1),
     (".hw", '<p class="hw">', 1),
     (".def", '<p class="def">', 1),
-    (".entry + p", '{entry}<p>{e(c["profile"])}</p>', 1),
+    (".entry + p", '{entry}<p>{t(c, c["profile"])}</p>', 1),
     (".ledger dt, .ledger dd", "led = \"\".join(f'<div><dt>", 2),
     (".fields h3, .fields p", "p4 = \"\".join(f'<div><h3", 1),
     (".more summary", '<details class="more">', 1),
