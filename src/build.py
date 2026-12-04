@@ -27,6 +27,7 @@ import hashlib
 import json
 import posixpath
 import re
+import sys
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 URL = "https://peterstieg.com/"
@@ -50,8 +51,12 @@ SUBPAGE = f"{NAME} › %s"                                # the title of every o
 
 # code, label, name, the start page's address from the site root – its folder: the server answers with index.html
 LANGS = [("en", "EN", "English", ""),
-         ("de", "DE", "Deutsch", "de/")]
+         ("de", "DE", "Deutsch", "de/"),
+         ("it", "IT", "Italiano", "it/")]
 HOME = {code: home for code, _, _, home in LANGS}
+# A string not localized yet: the Italian block starts as a copy of the English one with this mark on every string
+# still to be done. The build stops while one is left; --draft builds a preview anyway.
+MARK = "⟦EN⟧"
 
 # P as in Peter – English in every language, like M³ and F³.
 P4 = ["Performance", "Pipelines", "Pixels", "People"]
@@ -70,22 +75,23 @@ NOTES = {
     "ds": {"title": "Data Scientist",
            "verify": "https://document-factory.datascientest.com/verify/3225d69a-a3b6-4bd2-bafe-df9381eff729",
            "course": "https://liora.io/en/courses/data-ai/data-scientist",
-           "date": {"en": "10 June 2025", "de": "10. Juni 2025"}, "by": "Université Paris 1 Panthéon-Sorbonne"},
+           "date": {"en": "10 June 2025", "de": "10. Juni 2025", "it": "⟦EN⟧10 June 2025"}, "by": "Université Paris 1 Panthéon-Sorbonne"},
     "mlops": {"title": "MLOps Engineer",
               "verify": "https://document-factory.datascientest.com/verify/46b46e0c-cd3b-458a-8e9f-4ee08feb9164",
               "course": "https://liora.io/en/courses/data-ai/mlops",
-              "date": {"en": "1 September 2025", "de": "1. September 2025"}, "by": "Université Paris 1 Panthéon-Sorbonne"},
-    "ihk": {"title": {"en": "Agile project management specialist (IHK)", "de": "Fachkraft für agiles Projektmanagement (IHK)"},
+              "date": {"en": "1 September 2025", "de": "1. September 2025", "it": "⟦EN⟧1 September 2025"}, "by": "Université Paris 1 Panthéon-Sorbonne"},
+    "ihk": {"title": {"en": "Agile project management specialist (IHK)", "de": "Fachkraft für agiles Projektmanagement (IHK)",
+                      "it": "⟦EN⟧Agile project management specialist (IHK)"},
             "verify": "https://www.thekey.career/zertifikat/ac-2023-bfbe9c/",
-            "date": {"en": "16 February 2023", "de": "16. Februar 2023"}, "when": "completed", "by": "IHK-Projektgesellschaft"},
+            "date": {"en": "16 February 2023", "de": "16. Februar 2023", "it": "⟦EN⟧16 February 2023"}, "when": "completed", "by": "IHK-Projektgesellschaft"},
     "edx": {"title": "Introduction to Artificial Intelligence (Microsoft)",
             "verify": "https://courses.edx.org/certificates/e801d0f98e64454e8b81e052d1947108",
-            "date": {"en": "12 June 2018", "de": "12. Juni 2018"}, "by": "Microsoft"},
+            "date": {"en": "12 June 2018", "de": "12. Juni 2018", "it": "⟦EN⟧12 June 2018"}, "by": "Microsoft"},
     "h42": {"title": "Hellinger 42 + Brandible: erfolgreiches Merchandise-Konzept", "src": "Brandible", "when": "published",
-            "date": {"en": "22 May 2024", "de": "22. Mai 2024"}, "on": "YouTube",
+            "date": {"en": "22 May 2024", "de": "22. Mai 2024", "it": "⟦EN⟧22 May 2024"}, "on": "YouTube",
             "watch": "https://www.youtube.com/watch?v=swBJnkVCTNM"},
     "galileo": {"title": "Galileo X-Plorer: Inside EM – Die Sommermärchen-Macher", "src": "ProSieben", "when": "aired",
-                "date": {"en": "9 June 2024", "de": "9. Juni 2024"}, "on": "Joyn",
+                "date": {"en": "9 June 2024", "de": "9. Juni 2024", "it": "⟦EN⟧9 June 2024"}, "on": "Joyn",
                 "watch": "https://www.joyn.de/play/serien/galileo-x-plorer/2024-15-inside-em-die-sommermaerchen-macher"},
 }
 
@@ -342,6 +348,130 @@ CONTENT = {
         "lost": ("Seite", "nicht gefunden.", "This page does not exist.", "Startseite"),
         "jobtitle": "Leiter Marketing",
     },
+    # ------------------------------------------------------------------ IT
+    # Starts as a copy of the English block: every string still to be localized carries ⟦EN⟧, and the build stops
+    # while one is left (python3 src/build.py --draft builds a preview anyway).
+    "it": {
+        "lang": "it", "path": "it/index.html", "root": "../", "locale": "it_IT",
+        "aria_main": "⟦EN⟧Main", "aria_legal": "⟦EN⟧Legal", "aria_lang": "⟦EN⟧Language",
+        "theme": ("⟦EN⟧Theme", "⟦EN⟧Light", "⟦EN⟧Dark"), "arrow": "⟦EN⟧to", "to_top": "⟦EN⟧Back to top", "new_tab": "⟦EN⟧opens in a new tab", "map": "⟦EN⟧map",
+        "torch": {"tags": ["", "⟦EN⟧HTML · again: build.py", "⟦EN⟧build.py · again: off"],
+                  "keys": "⟦EN⟧Keyboard shortcuts", "close": "⟦EN⟧Close",
+                  "rows": [["sudo", "⟦EN⟧Code view: HTML · build.py · off"], ["Esc", "⟦EN⟧Close"], [["?", "F1"], "⟦EN⟧Show this list"]]},
+        "dur": ("⟦EN⟧year", "⟦EN⟧years", "⟦EN⟧month", "⟦EN⟧months"),
+        "jump": {"label": "⟦EN⟧Sections", "menu": "⟦EN⟧All sections", "up": "⟦EN⟧Up: %s", "down": "⟦EN⟧Down: %s"},
+        "desc": "⟦EN⟧Head of Marketing, based in Leipzig. Four leadership roles in e-commerce and B2B, teams of up to nine, up to €240k media budget a month.",
+        "skip": "⟦EN⟧Skip to content",
+        "nav": [("profile", "⟦EN⟧Profile"), ("experience", "⟦EN⟧Experience"), ("projects", "⟦EN⟧Projects")],
+        "sec": {"profile": "⟦EN⟧Profile", "languages": "⟦EN⟧Languages", "experience": "⟦EN⟧Experience", "projects": "⟦EN⟧Projects",
+                "education": "⟦EN⟧Education", "contact": "⟦EN⟧Contact", "sources": "⟦EN⟧Sources"},
+        "entry": {"hw": "⟦EN⟧mar·ke·tin·ker·er", "pos": "⟦EN⟧noun", "ety": "⟦EN⟧[*marketer* × *tinkerer*]",
+                  "def": "⟦EN⟧A marketing leader who builds the tools behind the campaigns – and the teams that run them."},
+        "profile": "⟦EN⟧Online marketing since 2010 – leadership roles at four companies, with marketing and design teams of up to nine people in e-commerce and B2B. Certified Data Scientist and MLOps Engineer.",
+        "ledger_label": "⟦EN⟧Selected results",
+        "ledger": [
+            ("⟦EN⟧Leads > 2×", "⟦EN⟧inbound inquiries year over year", "e-service-check"),
+            ("⟦EN⟧RoAS 7.6 → 7.8", "⟦EN⟧with spend up 8.8% to €1.7m", "brandible"),
+            ("⟦EN⟧Media budget €6k → €240k", "⟦EN⟧per month, at a RoAS of 4.0", "posterlounge"),
+        ],
+        "fields": [
+            "Google Ads, Microsoft Advertising, Meta, LinkedIn, Pinterest, Outbrain, Taboola; Amazon, Otto, Cdiscount – "
+            "product feeds in PHP and Python. Optimised for RoAS, ACoS and CPL.",
+            "⟦EN⟧Data from phone systems, web forms and Odoo into BigQuery with Python and SQL; reports in Data Studio, "
+            "Google Ads Scripts and Apps Script; internal web apps in Streamlit.",
+            "⟦EN⟧Corporate identity from claim and logo to signage, workwear and vehicle decals; websites, employer branding, "
+            "mockups and videos; print from business cards to catalogues.",
+            "⟦EN⟧International marketing and design teams of up to nine, including career changers from retail and fine arts. "
+            "Recruiting and in-house training in SEA, social media and data analysis.",
+        ],
+        "roles": [
+            {"id": "e-service-check", "when": "⟦EN⟧since 11/2025", "title": "⟦EN⟧Head of Marketing", "org": "E+SERVICE+CHECK", "url": "https://www.e-service-check.de/", "place": "Laucha",
+             "ctx": "⟦EN⟧TÜV-certified electrical safety inspections (DGUV V3/V4), nationwide, 349 employees.",
+             "tree": [("Team", "⟦EN⟧two – marketing and marketing assistance"),
+                      ("Scope", "⟦EN⟧marketing, lead generation, design and automation, built from scratch – SEA, SEO, email marketing, events, employer branding; project management in Asana"),
+                      ("Result", "⟦EN⟧inbound inquiries more than doubled year over year; new corporate identity incl. groundwork for an EUIPO trademark application")]},
+            {"id": "liora-mlops", "when": "05/2025 – 07/2025", "title": "⟦EN⟧MLOps Engineer training",
+             "org": "Liora", "url": NOTES["mlops"]["course"], "with": "Université Paris 1 Panthéon-Sorbonne", "place": "⟦EN⟧Remote",
+             "tree": [("Scope", "⟦EN⟧containers, orchestration, tracking, APIs and monitoring – Docker, Airflow, MLflow, FastAPI, Grafana"),
+                      ("Result", "⟦EN⟧certified MLOps Engineer")]},
+            {"id": "rapidobject", "when": "03/2025 – 07/2025", "title": "⟦EN⟧Marketing & UX Design (part-time)", "org": "Rapidobject", "url": "https://www.rapidobject.com/en/", "place": "⟦EN⟧Leipzig",
+             "tree": [("Scope", "⟦EN⟧UI concepts, usability tests and pricing logic in Python; support for the marketing automation migration from "
+                                "ActiveCampaign to Salesforce; liaison and translation between management and London partner AMFG"),
+                      ("Result", "⟦EN⟧Salesforce dashboards, built into the sales process")]},
+            {"id": "liora-ds", "when": "02/2025 – 05/2025", "title": "⟦EN⟧Data Scientist training",
+             "org": "Liora", "url": NOTES["ds"]["course"], "with": "Université Paris 1 Panthéon-Sorbonne", "place": "⟦EN⟧Remote",
+             "tree": [("Scope", "⟦EN⟧machine learning and deep learning with Python – scikit-learn, Keras, PyTorch, Google Cloud"),
+                      ("Result", "⟦EN⟧certified Data Scientist")]},
+            {"id": "brandible", "when": "11/2023 – 12/2024", "title": "⟦EN⟧Head of Marketing", "org": "Brandible by KSi International", "url": "https://www.brandible.de/", "place": "⟦EN⟧Dresden",
+             "ctx": "⟦EN⟧B2B promotional products for Germany, Austria and Switzerland.",
+             "tree": [("Team", "⟦EN⟧seven – three in marketing, four in graphic design; agencies for SEA and CRO"),
+                      ("Scope", "⟦EN⟧SEO, performance marketing and lead generation for three online shops, one of them seasonal for Dresden Christstollen; "
+                                "CRM, marketing automation, photo and video production, incl. the organisation of a TV shoot"),
+                      ("Result", "⟦EN⟧RoAS 7.6 → 7.8 with spend up 8.8% to €1.7m; Microsoft Advertising +45% revenue at a RoAS of 9.9; "
+                                 "a customer testimonial with Hellinger 42[[h42]] and a TV feature on ProSieben’s Galileo[[galileo]]")]},
+            {"id": "sportspar", "when": "07/2023 – 10/2023", "title": "Chief Operating Officer", "org": "SportSpar", "url": "https://www.sportspar.com/", "place": "Eilenburg",
+             "ctx": "⟦EN⟧Off-price online outlet for branded sportswear from previous seasons.",
+             "tree": [("Team", "⟦EN⟧nine – five in marketing, four in design"),
+                      ("Scope", "⟦EN⟧line management and e-commerce operations for seven shops (DE, FR, IT, NL, ES, PL and .com) – email automation, Facebook, Instagram, WhatsApp, Telegram and affiliate marketing")]},
+            {"id": "posterlounge", "when": "10/2017 – 06/2023", "title": "⟦EN⟧Head of Marketing", "org": "Posterlounge", "url": "https://posterlounge.com/shop", "place": "⟦EN⟧Leipzig",
+             "ctx": "⟦EN⟧Online shops for wall art, art prints and frames in more than 15 European countries.",
+             "tree": [("Team", "⟦EN⟧six – five in marketing, one in design"),
+                      ("Scope", "⟦EN⟧SEA, SEO, marketplaces, social media, creator relations and print partnerships; "
+                                "reporting with Google Ads Scripts and Apps Script; training in performance marketing and data analysis for all teams"),
+                      ("Result", "⟦EN⟧17 shops in 12 languages; media budget €6k → €240k a month at a RoAS of 4.0; Instagram followers 4.7k → 100k")],
+             "path": ("⟦EN⟧Three promotions", [("09/2021", "⟦EN⟧Head of Marketing"), ("10/2020", "Senior Marketing Manager"),
+                                             ("11/2018", "Online Marketing Manager"), ("10/2017", "⟦EN⟧SEO Manager Italy")],
+                      ("⟦EN⟧Started early: freelance SEO until the move to Germany", "07/2017 – 09/2017"))},
+            {"id": "immobiliare", "when": "05/2017 – 06/2017", "title": "Online Marketing Manager", "org": "Immobiliare.it", "url": "https://www.immobiliare.it/en/", "place": "⟦EN⟧Rome",
+             "tree": [("Scope", "⟦EN⟧Google Ads and Microsoft Advertising; international marketing for portals such as LuxuryEstate")]},
+            {"id": "youniversal", "when": "10/2014 – 04/2017", "title": "Online Marketing Manager", "org": "YOUniversal Media", "url": "https://www.youniversal.com/", "place": "⟦EN⟧Rome",
+             "tree": [("Scope", "⟦EN⟧client and in-house accounts for DE, FR, IT, SE, UK and US – search, social and native; "
+                                "traffic building and lead generation for OmniAuto, Translated.net and AOL; a marketing audit for Verisure Italy"),
+                      ("Result", "⟦EN⟧€1.1m ad spend in twelve months; 6.6m clicks at a CPC of €0.17; "
+                                 "introduced company-wide certification training for Google AdWords (now Google Ads) and four more platforms")]},
+            {"id": "freelance", "when": "2013 – 2020", "nodur": True, "title": "⟦EN⟧Freelance: websites, design, translation", "org": "⟦EN⟧Alongside employment",
+             "tree": [("Scope", "⟦EN⟧WordPress websites incl. photography and copy in three languages; logos, catalogues and posters "
+                                "in Adobe Creative Cloud; translations via TextMaster"),
+                      ("Result", "⟦EN⟧websites for a music school and a kiteboarding school in Rome")]},
+            {"id": "rome-2010-2014", "when": "10/2010 – 09/2014", "title": "⟦EN⟧Marketing, market research, export", "org": "⟦EN⟧Six companies", "place": "⟦EN⟧Rome",
+             "tree": [("Scope", "⟦EN⟧web design, online marketing, lead generation; export promotion for the German Federal Ministry for Economic Affairs, brand protection; "
+                                "competitive intelligence, OSINT, primary and secondary research")],
+             "positions": ("⟦EN⟧Six positions", [
+                 ("09/2014", "Business Development Specialist", "3D2B", "http://www.3d2b.com/"),
+                 ("04/2014 – 08/2014", "Marketing Consultant", "SBS systems for business solutions", "https://it.sbsbusiness.eu/"),
+                 ("06/2013 – 05/2014", "⟦EN⟧Competitive intelligence", "Inner Valor", "https://innervalor.com/"),
+                 ("06/2013 – 12/2013", "⟦EN⟧Marketing & export DACH", "Fontebona", "http://www.fontebona.com/"),
+                 ("04/2012 – 05/2013", "⟦EN⟧Market research", "⟦EN⟧Proactive Worldwide, European subsidiary", "https://www.proactiveworldwide.com/"),
+                 ("10/2010 – 09/2011", "Web Marketing Manager", "PaesiOnLine", "https://www.paesionline.it/"),
+             ])},
+        ],
+        "groups": [
+            ("⟦EN⟧At E+SERVICE+CHECK", [
+                ("⟦EN⟧Customer portal", "⟦EN⟧Moved to a company-owned Azure tenant with separate production and staging. Running cloud costs: a fraction of before.", "Azure", []),
+                ("⟦EN⟧Call and inquiry pipeline", "⟦EN⟧More than half a million calls, two phone systems, 15 web forms on 13 websites – joined with Odoo master data. Shows when customers call, whether they get through, and which pages and paid clicks bring web inquiries.", "Python · BigQuery · Data Studio", []),
+                ("PRUEF+CHECK", "⟦EN⟧Rule-based validation of inspection checklists instead of manual Excel checks. From requirement to go-live: five days.", "Streamlit · Azure", []),
+                ("⟦EN⟧Document extraction", "⟦EN⟧Around 14,000 unstructured supplier documents turned into structured records for ERP import.", "Python · Claude API", []),
+            ]),
+            ("⟦EN⟧Certification capstones", [
+                ("⟦EN⟧Rakuten product classification", "⟦EN⟧Around 85,000 e-commerce products classified from text and images.", STACK_DS, [("GitHub", REPO_DS), ("Demo", DEMO_DS)]),
+                ("⟦EN⟧Rakuten classification · MLOps", "⟦EN⟧A text classifier for the same products as a production pipeline: training, tracking, serving and monitoring.", STACK_MLOPS, [("GitHub", REPO_MLOPS), ("Demo", DEMO_MLOPS)]),
+            ]),
+        ],
+        "facts": [
+            ("2025", "Data Scientist[[ds]] · MLOps Engineer[[mlops]]", "⟦EN⟧Liora (formerly DataScientest) in partnership with Université Paris 1 Panthéon-Sorbonne"),
+            ("2023", "⟦EN⟧Agile project management specialist[[ihk]]", "IHK"),
+            ("2018", "Introduction to Artificial Intelligence[[edx]]", "⟦EN⟧Microsoft on edX"),
+            ("2010", "⟦EN⟧Bachelor’s degree in economics", "Università degli Studi di Trento"),
+        ],
+        "languages": ["German (native)", "⟦EN⟧English C2", "⟦EN⟧Italian C2", "⟦EN⟧Spanish B1", "⟦EN⟧French A2"],
+        "reach": ("⟦EN⟧Email", "⟦EN⟧Based in", "⟦EN⟧Leipzig"),
+        "ask": "⟦EN⟧Questions about performance, pipelines, pixels or people:",
+        "notes": {"issued": "⟦EN⟧issued", "completed": "⟦EN⟧completed", "verify": "⟦EN⟧Verify credential", "course": "⟦EN⟧Course page", "back": "⟦EN⟧Back to text",
+                  "published": "⟦EN⟧published", "aired": "⟦EN⟧aired", "watch": "⟦EN⟧Watch on %s"},
+        "imprint": "⟦EN⟧Legal notice", "privacy": "⟦EN⟧Privacy", "legal_desc": "⟦EN⟧%s for peterstieg.com",
+        "lost": ("⟦EN⟧Page", "⟦EN⟧not found.", "⟦EN⟧Diese Seite gibt es nicht.", "⟦EN⟧start page"),
+        "jobtitle": "⟦EN⟧Head of Marketing",
+    },
 }
 
 SOURCE_NOTE = f"""<!--
@@ -477,10 +607,11 @@ def head(c, title, desc, canonical, alternates=True, root=None):
     alt = ""
     if alternates:
         paths = alternates if isinstance(alternates, dict) else HOME
-        alt = "".join(f'<link rel="alternate" hreflang="{code}" href="{URL}{paths[code]}">\n' for code, *_ in LANGS)
+        codes = [code for code, *_ in LANGS if code in paths]     # the legal pages exist in English and German only
+        alt = "".join(f'<link rel="alternate" hreflang="{code}" href="{URL}{paths[code]}">\n' for code in codes)
         alt += f'<link rel="alternate" hreflang="x-default" href="{URL}{paths["en"]}">\n'
         alt += "".join(f'<meta property="og:locale:alternate" content="{CONTENT[code]["locale"]}">\n'
-                       for code, *_ in LANGS if code != c["lang"])
+                       for code in codes if code != c["lang"])
     return f"""<!doctype html>
 {SOURCE_NOTE}
 <html lang="{c['lang']}">
@@ -528,6 +659,8 @@ def lang_switch(c, paths=None, start=False):
     paths = paths or HOME
     items = []
     for code, label, name, _ in LANGS:
+        if code not in paths:                          # a page that has no version in this language
+            continue
         if code == c["lang"]:
             items.append(f'<span aria-current="page" title="{name}">{label}</span>')
         else:
@@ -572,8 +705,8 @@ def topbar(c, start=True, langs=True):
 
 
 def footer(c):
-    """The legal pages in the page's language."""
-    L = c["lang"]
+    """The legal pages in the page's language – or, where there are none in it (Italian), the English translations."""
+    L = c["lang"] if c["lang"] in LEGAL["imprint"] else "en"
     return f"""<footer class="foot">
 <div class="wrap">
 <nav aria-label="{e(c['aria_legal'])}">
@@ -1065,9 +1198,9 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
 RewriteCond %{SERVER_PORT} !=443
 RewriteRule ^ https://peterstieg.com%{REQUEST_URI} [R=301,L]
-# a start page has one address, its folder: /index.html → /, /de/index.html → /de/. THE_REQUEST is the line the
-# browser sent – the server's own step from / to index.html does not match it, so nothing loops.
-RewriteCond %{THE_REQUEST} \s/((de/)?)index\.html[?\s]
+# a start page has one address, its folder: /index.html → /, /de/index.html → /de/, /it/index.html → /it/. THE_REQUEST
+# is the line the browser sent – the server's own step from / to index.html does not match it, so nothing loops.
+RewriteCond %{THE_REQUEST} \s/((de/|it/)?)index\.html[?\s]
 RewriteRule ^ https://peterstieg.com/%1 [R=301,L]
 # the German legal pages moved to de/ (November 2026): old links and bookmarks follow
 RewriteRule ^(impressum|datenschutz)\.html$ https://peterstieg.com/de/$1.html [R=301,L]
@@ -1103,7 +1236,22 @@ AddOutputFilterByType DEFLATE text/html text/css text/javascript application/jav
 """
 
 
+def unlocalized(x):
+    """Every string in x – CONTENT, NOTES, or a part of them – that still carries MARK."""
+    if isinstance(x, str):
+        return [x] if MARK in x else []
+    if isinstance(x, dict):
+        x = x.values()
+    return [s for v in x for s in unlocalized(v)] if isinstance(x, (list, tuple, type({}.values()))) else []
+
+
 def build():
+    left = unlocalized(CONTENT) + unlocalized(NOTES)
+    if left and "--draft" not in sys.argv:
+        raise SystemExit(f"{len(left)} strings still marked {MARK} – localize them first, "
+                         f"or build a preview with python3 src/build.py --draft")
+    if left:
+        print(f"draft: {len(left)} strings still marked {MARK}")
     for key, *_ in LANGS:
         c = CONTENT[key]
         target = SITE / c["path"]
@@ -1115,8 +1263,9 @@ def build():
             (SITE / path).write_text(dots(legal(key, L)), encoding="utf-8")
     (SITE / ".htaccess").write_text(HTACCESS.replace("__HASHES__", f"{csp_hash(THEME_BOOT)} {csp_hash(SPECULATION)}"),
                                     encoding="utf-8")
-    (SITE / "de" / ".htaccess").write_text("# a missing address under /de/: the German 404\nErrorDocument 404 /de/404.html\n",
-                                           encoding="utf-8")
+    for code, adj in (("de", "German"), ("it", "Italian")):   # a missing address under /de/ or /it/: that language's 404
+        (SITE / HOME[code] / ".htaccess").write_text(f"# a missing address under /{HOME[code]}: the {adj} 404\n"
+                                                     f"ErrorDocument 404 /{HOME[code]}404.html\n", encoding="utf-8")
     (SITE / "assets" / "torch.json").write_text(json.dumps(torch_map(), ensure_ascii=False), encoding="utf-8")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {URL}sitemap.xml\n", encoding="utf-8")
     # The sitemap lists pages, not content: it changes when pages are added or removed. lastmod = build date.
