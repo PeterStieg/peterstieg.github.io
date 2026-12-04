@@ -431,7 +431,7 @@ The content of the block, indented for reading (in the file it is one line):
 
 ```html
 <section class="sec" id="profile" aria-labelledby="h-profile">
-<h2 id="h-profile"><span class="no" aria-hidden="true">01</span> Profile</h2>
+<h2 id="h-profile"><span class="no" data-no="01" aria-hidden="true"></span> Profile</h2>
 <div class="body">
 …
 </div>
@@ -443,8 +443,9 @@ Every content section comes from this template (function `section()` in `build.p
 - `<section>` – a thematic group with its own heading.
 - `id="profile"` – the target for `#profile` links.
 - `aria-labelledby="h-profile"` – names the region after its heading, so the screen reader's landmark list reads "Profile, Experience, Projects …". It points to the heading's id instead of repeating the text in `aria-label`: the name always matches the visible heading, and it is translated along with it (some browser translation tools leave `aria-label` untranslated).
-- `<span class="no" aria-hidden="true">01</span>` – the chapter number, like the parts of a slide deck. The page has three chapters: 01 Profile, 02 Experience, 03 Projects. `aria-hidden` keeps the number out of what screen readers announce, so the region is still named "Profile", not "01 Profile".
-- The sections inside a chapter repeat its number with a second class, `<span class="no ghost" aria-hidden="true">01</span>` on P⁴. The CSS makes it invisible; it only keeps the space, so the title lines up with the chapter's title. Sources, in no chapter, carry an invisible `00`.
+- `<span class="no" data-no="01" aria-hidden="true"></span>` – the chapter number, like the parts of a slide deck. The page has three chapters: 01 Profile, 02 Experience, 03 Projects. `aria-hidden` keeps the number out of what screen readers announce, so the region is still named "Profile", not "01 Profile".
+  - The span is empty: the number sits in `data-no`, and the CSS draws it in front (`content: attr(data-no)`, chapter 3) – since 03.12.2026. Text drawn by CSS is not part of the page's text, so plain text, search snippets and CV parsers read "Profile". On screen nothing changed.
+- The sections inside a chapter repeat its number with a second class, `<span class="no ghost" data-no="01" aria-hidden="true"></span>` on P⁴. The CSS makes it invisible; it only keeps the space, so the title lines up with the chapter's title. Contact and Sources, in no chapter, carry an invisible `00`. As text, these were the numbers machines did read: "00 Contact", "01 P⁴", "02 Education" – with the attribute, the titles stand alone.
 - `<h2 id="h-profile">` – the heading, with the id the section points to. Heading levels form an outline: `h1` (name) → `h2` (sections) → `h3` (roles, fields, project groups) → `h4` (single projects). Screen-reader users move through this outline the way sighted users skim bold text.
 - `<div class="body">` – the content column next to the sticky heading (CSS grid). No meaning.
 - The eight sections make eight region landmarks. That makes the landmark list longer; in exchange, every section is one keystroke away.
@@ -471,7 +472,7 @@ The section opens with the word "marketinkerer", set like an entry in a dictiona
 ### Profile: text and results ledger
 
 ```html
-<p>Online marketing since 2010 – leadership roles at four companies, with marketing and design teams of up to nine people in e-commerce and B2B. Certified Data Scientist and MLOps Engineer.</p>
+<p>Online marketing since 2010 – leadership roles at four companies, with marketing and design teams of up to nine people in <span class="nw">e-commerce</span> and B2B. Certified Data Scientist and MLOps Engineer.</p>
 <dl class="ledger" aria-label="Selected results">
 <div><dt>Leads &gt; 2×</dt><dd>inbound inquiries year over year<br><a href="#e-service-check">E+SERVICE+CHECK<span class="jmp"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v10.7M3.4 8.8 8 13.4l4.6-4.6"/></svg></span></a></dd></div>
 <div><dt>RoAS <span class="nw">7.6 <span class="arr"><svg viewBox="0 0 16 10" aria-hidden="true" focusable="false"><path d="M1 5h13.5M10 1.2 14 5l-4 3.8"/></svg><span class="sr-only">to</span></span> 7.8</span></dt><dd>with spend up 8.8% to €1.7m<br><a href="#brandible">Brandible<span class="jmp">…</span></a></dd></div>
@@ -480,6 +481,7 @@ The section opens with the word "marketinkerer", set like an entry in a dictiona
 ```
 
 - `<p>` – a plain paragraph. It names the certificates without the school; the school and its partner university stand in Experience and Education, where they are dated.
+- `<span class="nw">e-commerce</span>` – the word on one line (since 03.12.2026): a hyphen is a break opportunity, and at 390 px the line broke after "e-" (German "E-Commerce" on desktop). The span sets `white-space: nowrap`, as for the figure pairs below; the text keeps its normal hyphen, so a search for "e-commerce" finds it. The same span holds the word in SportSpar's Scope and the Rakuten card.
 - `<dl>` – a description list: pairs of a term (`<dt>`) and its description (`<dd>`). The classic use is a glossary, but any name–value pairing qualifies – here result → context. A table would claim rows and columns that are not there; a `<ul>` would lose the pairing.
 - `aria-label="Selected results"` – a name for the list. Screen readers differ in whether they announce a name on a `<dl>`, so it is a bonus; the section heading carries the context anyway.
 - `<div>` around each `<dt>`/`<dd>` pair – allowed inside `<dl>`, but only `<div>` and only around complete groups. It gives CSS one box per row for the dividing lines.
@@ -513,7 +515,7 @@ The drawn arrow:
 
 ```html
 <section class="sec" id="skills" aria-labelledby="h-skills">
-<h2 id="h-skills"><span class="no ghost" aria-hidden="true">01</span> P<sup>4</sup></h2>
+<h2 id="h-skills"><span class="no ghost" data-no="01" aria-hidden="true"></span> P<sup>4</sup></h2>
 <div class="body">
 <div class="fields">
 <div><h3>Performance</h3><p>Google Ads, Microsoft Advertising, Meta, LinkedIn, Pinterest, Outbrain, Taboola; Amazon, Otto, Cdiscount – product feeds in PHP and Python. Optimised for RoAS, ACoS and CPL.</p></div>
@@ -534,7 +536,7 @@ The drawn arrow:
 
 ```html
 <section class="sec" id="languages" aria-labelledby="h-languages">
-<h2 id="h-languages"><span class="no ghost" aria-hidden="true">01</span> Languages</h2>
+<h2 id="h-languages"><span class="no ghost" data-no="01" aria-hidden="true"></span> Languages</h2>
 <div class="body">
 <ul class="lines"><li>German (native)</li><li>English C2</li><li>Italian C2</li><li>Spanish B1</li><li>French A2</li></ul>
 </div>
@@ -555,7 +557,7 @@ The drawn arrow:
 <div>
 <h3>Head of Marketing</h3>
 <p class="org"><a href="https://www.e-service-check.de/" target="_blank" rel="noopener"><span class="nw">E+SERVICE+CHECK<span class="newtab">…</span></span></a>&nbsp;<span class="place">· Laucha</span></p>
-<p class="ctx">TÜV-certified electrical safety inspections (DGUV V3/V4), nationwide, 349 employees.</p><ul class="tree"><li><span class="k">Team:</span> two – marketing and marketing assistance</li><li><span class="k">Scope:</span> marketing, lead generation, design and automation, built from scratch – SEA, SEO, email marketing, events, employer branding</li><li><span class="k">Result:</span> inbound inquiries more than doubled year over year; new corporate identity incl. groundwork for an EUIPO trademark application; project management in Asana introduced</li></ul>
+<p class="ctx">TÜV-certified electrical safety inspections (DGUV V3/V4), nationwide, 349 employees.</p><ul class="tree"><li><span class="k">Team:</span> two – marketing and marketing assistance</li><li><span class="k">Scope:</span> marketing, lead generation, design and automation, built from scratch – SEA, SEO, email marketing, events, employer branding; project management in Asana</li><li><span class="k">Result:</span> inbound inquiries more than doubled year over year; new corporate identity incl. groundwork for an EUIPO trademark application</li></ul>
 </div>
 </li>
 …
@@ -703,7 +705,7 @@ The footnote reference, piece by piece:
 
 ```html
 <section class="sec" id="projects" aria-labelledby="h-projects">
-<h2 id="h-projects"><span class="no" aria-hidden="true">03</span> Projects</h2>
+<h2 id="h-projects"><span class="no" data-no="03" aria-hidden="true"></span> Projects</h2>
 <div class="body">
 <div class="group"><h3>At E+SERVICE+CHECK</h3>
 <ul class="projects">
@@ -712,7 +714,7 @@ The footnote reference, piece by piece:
 </ul></div>
 <div class="group"><h3>Certification capstones</h3>
 <ul class="projects">
-<li id="rakuten-product-classification"><h4>Rakuten product classification</h4><p>Around 85,000 e-commerce products classified from text and images.</p><p class="stack">Python&nbsp;· Keras&nbsp;· PyTorch&nbsp;· Google Cloud&nbsp;· <a href="https://github.com/PeterStieg/feb25_bds_classification-of-rakuten-e-commerce-products" target="_blank" rel="noopener"><span class="nw">GitHub<span class="newtab">…</span></span></a>&nbsp;· <a href="https://feb25-bds-rakuten.streamlit.app/" target="_blank" rel="noopener"><span class="nw">Demo<span class="newtab">…</span></span></a></p></li>
+<li id="rakuten-product-classification"><h4>Rakuten product classification</h4><p>Around 85,000 <span class="nw">e-commerce</span> products classified from text and images.</p><p class="stack">Python&nbsp;· Keras&nbsp;· PyTorch&nbsp;· Google Cloud&nbsp;· <a href="https://github.com/PeterStieg/feb25_bds_classification-of-rakuten-e-commerce-products" target="_blank" rel="noopener"><span class="nw">GitHub<span class="newtab">…</span></span></a>&nbsp;· <a href="https://feb25-bds-rakuten.streamlit.app/" target="_blank" rel="noopener"><span class="nw">Demo<span class="newtab">…</span></span></a></p></li>
 …
 </ul></div>
 </div>
@@ -752,7 +754,7 @@ The footnote reference, piece by piece:
 
 ```html
 <section class="sec" id="sources" aria-labelledby="h-sources">
-<h2 id="h-sources"><span class="no ghost" aria-hidden="true">00</span> Sources</h2>
+<h2 id="h-sources"><span class="no ghost" data-no="00" aria-hidden="true"></span> Sources</h2>
 <div class="body">
 <ol class="notes">
 <li id="fn-h42"><a class="back" href="#ref-h42" aria-label="Back to text">^</a> <cite lang="de">Hellinger 42 + Brandible: erfolgreiches Merchandise-Konzept</cite>&nbsp;· Brandible&nbsp;· published 22 May 2024&nbsp;· <a href="https://www.youtube.com/watch?v=swBJnkVCTNM" target="_blank" rel="noopener" hreflang="de">Watch on <span class="nw">YouTube<span class="newtab">…</span></span></a></li>
@@ -767,7 +769,7 @@ The footnote reference, piece by piece:
 ```
 
 - `<h2 id="h-sources">` – the heading that the footnote references use as their description. German: `h-quellen`.
-- `<span class="no ghost" aria-hidden="true">00</span>` – Sources belong to no chapter (since 22.11.2026; before, they were the second section of 04 Contact). Contact carries the same invisible `00` since 01.12.2026. The invisible `00` keeps the title in line with the others; `site.js` reads it as "no chapter" and marks none in the menu while the notes are read. The numbered references stay: each tells the reader which source backs which line, and `^` leads back to it.
+- `<span class="no ghost" data-no="00" aria-hidden="true"></span>` – Sources belong to no chapter (since 22.11.2026; before, they were the second section of 04 Contact). Contact carries the same invisible `00` since 01.12.2026. The invisible `00` keeps the title in line with the others; `site.js` reads the attribute as "no chapter" and marks none in the menu while the notes are read. The numbered references stay: each tells the reader which source backs which line, and `^` leads back to it.
 - `<ol class="notes">` – ordered: note 1, note 2. Here the numbers are visible (CSS colors the `::marker`), and they match the superscripts because both come from the same list in `build.py`. The two videos cited in Brandible's Scope come first, because Experience comes before Education; the certificates follow as 3 to 6.
 - `<cite lang="de">` – a video note starts with the video's title: `<cite>` is the element for the title of a work, and browsers set it in italics. Both titles are German, so on the English page `lang="de"` tells a screen reader to switch voice. Then who published or aired it and when – "published 22 May 2024" on Brandible's YouTube channel, "aired 9 June 2024" on ProSieben – and the link, "Watch on YouTube", "Watch on Joyn", Joyn being ProSieben's streaming service. `hreflang="de"`, the videos being German.
 - `<li id="fn-ds">` – the jump target. CSS highlights the targeted note with the `:target` selector, so after the jump you see where you landed.
@@ -807,12 +809,13 @@ The footnote reference, piece by piece:
 <details class="menu">
 <summary aria-label="All sections" title="All sections"><span class="cur" aria-hidden="true"></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 4.5h11M4.5 8h9M2.5 11.5h7"/></svg></summary>
 <ol>
-<li><a href="#profile" data-t="Profile"><span class="no" aria-hidden="true">01</span> Profile</a></li>
-<li><a href="#skills" data-t="P⁴"><span class="no ghost" aria-hidden="true">01</span> P<sup>4</sup></a></li>
-<li><a href="#languages" data-t="Languages"><span class="no ghost" aria-hidden="true">01</span> Languages</a></li>
-<li><a href="#experience" data-t="Experience"><span class="no" aria-hidden="true">02</span> Experience</a></li>
+<li><a href="#profile" data-t="Profile"><span class="no" data-no="01" aria-hidden="true"></span> Profile</a></li>
+<li><a href="#skills" data-t="P⁴"><span class="no ghost" data-no="01" aria-hidden="true"></span> P<sup>4</sup></a></li>
+<li><a href="#languages" data-t="Languages"><span class="no ghost" data-no="01" aria-hidden="true"></span> Languages</a></li>
+<li><a href="#experience" data-t="Experience"><span class="no" data-no="02" aria-hidden="true"></span> Experience</a></li>
 …
-<li><a href="#sources" data-t="Sources"><span class="no ghost" aria-hidden="true">00</span> Sources</a></li>
+<li><a href="#sources" data-t="Sources"><span class="no ghost" data-no="00" aria-hidden="true"></span> Sources</a></li>
+<li class="contact"><a href="#contact" data-t="Contact"><span class="no ghost" data-no="00" aria-hidden="true"></span> Contact</a></li>
 </ol>
 </details>
 <a class="down" href="#profile" aria-label="Down: Profile" title="Down: Profile"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v10.7M3.4 8.8 8 13.4l4.6-4.6"/></svg></a>
@@ -831,8 +834,9 @@ A vertical pill in the bottom-right corner with three parts: up, the number of t
 - `href="#top"` and `href="#profile"` – the starting values from the build: at the top of the page, up leads to the top and down to the first section. Without JavaScript, up keeps leading to the top, which is always correct. Down would always lead to Profile, whatever the visitor is reading, so the CSS hides it.
 - `<details class="menu">` – the middle part does not go anywhere; it shows something. Showing and hiding a list under a visible control is what `<details>` and `<summary>` do on their own: open on a click, Enter or Space, announced as expanded or collapsed, no script needed. `site.js` adds three ways to close it: choosing a section, clicking elsewhere, and Esc, which also puts the focus back on the summary.
 - `<summary aria-label="All sections" title="All sections">` – its visible content is a number or an icon, so the label names it.
-- `<span class="cur" aria-hidden="true"></span>` – empty in the HTML. `site.js` writes the number of the chapter being read ("02"), taken from the heading of the section at the reading line. Until the first section is reached, in Sources (no chapter, `00`), and without JavaScript, the CSS shows the icon instead: three lines of different length and indent (`M2.5 4.5h11M4.5 8h9M2.5 11.5h7`), like lines of code in the minimap.
-- `<ol>` – the eight sections in page order; ordered, because the order is the page's. `build.py` builds the list from `SECTIONS`, the page order derived from `CHAPTERS` plus Sources at the end. Each entry repeats the heading pattern: the number visible for the four sections that open a chapter, `no ghost` for the others – invisible, but it keeps the titles aligned; Sources hold the place with `00`.
+- `<span class="cur" aria-hidden="true"></span>` – empty in the HTML. `site.js` writes the number of the chapter being read ("02"), taken from the heading of the section at the reading line. Until the first section is reached, in Contact and Sources (no chapter, `00`), and without JavaScript, the CSS shows the icon instead: three lines of different length and indent (`M2.5 4.5h11M4.5 8h9M2.5 11.5h7`), like lines of code in the minimap.
+- `<ol>` – the eight sections; ordered, because the order is the page's. `build.py` builds the list from `SECTIONS`, the page order derived from `CHAPTERS` plus Contact and Sources at the end – in the list, Contact moves to the very end (since 01.12.2026). Each entry repeats the heading pattern: the number drawn from `data-no`, visible for the three sections that open a chapter, `no ghost` for the others – invisible, but it keeps the titles aligned; Contact and Sources hold the place with `00`.
+- `<li class="contact">` – the last entry, under a hairline (CSS): outside the numbering, like the button in the desktop header, which the phone layout hides – there this entry is the way to Contact, two taps.
 - `data-t="Profile"` – the section's name as plain text, for the up and down labels. For P⁴ it is `P⁴` with the Unicode superscript four: an attribute holds text, not markup, so the `<sup>` of the heading cannot go there.
 - While scrolling, `site.js` marks the entry of the section being read with `aria-current="location"`, as it does for the chapter in the header menu.
 - Without JavaScript the control is visible from the start: up leads to the top, the list opens and every entry works, down is hidden.

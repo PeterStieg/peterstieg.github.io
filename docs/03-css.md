@@ -511,14 +511,14 @@ These rules continue the header after the docking block.
 html:not(.js) .themes { display: none; }
 @media (max-width: 47.99rem) { .nav .sect { display: none; } }
 @media (max-width: 55.99rem) { .nav .sect .no { display: none; } }  /* narrow desktops: labels only, so the header fits */
-/* Contact: outside the numbering – a button after the chapters. On phones the jump control's list carries it, except
-   on the pages without one (legal pages, 404: .solo) */
+/* Contact: outside the numbering – a button after the chapters, outlined in the accent, so it does not read as a third
+   setting. On phones the jump control's list carries it, except on the pages without one (legal pages, 404: .solo) */
 .nav .contact {
   display: inline-flex; align-items: center;
-  border: 1px solid var(--line); border-radius: 999px;
-  padding: 0.1rem 0.75rem; line-height: 1.6; color: var(--ink); white-space: nowrap;
+  border: 1px solid var(--accent); border-radius: 999px;
+  padding: 0.1rem 0.75rem; line-height: 1.6; color: var(--accent); white-space: nowrap;
 }
-.nav .contact:hover { border-color: var(--ink); color: var(--ink); }
+.nav .contact:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
 @media (max-width: 47.99rem) { .nav .contact:not(.solo) { display: none; } }
 ```
 
@@ -546,14 +546,14 @@ html:not(.js) .themes { display: none; }
 - `html:not(.js) .themes { display: none; }` – without JavaScript the buttons cannot work, so they are removed. The system preference still applies through the media query.
 - `@media (max-width: 47.99rem) { .nav .sect { display: none; } }` – on narrow screens the three chapter links disappear; logo, language pill and theme pill stay. The rule belongs to the navigation and only sits here by placement.
 - `@media (max-width: 55.99rem) { .nav .sect .no { display: none; } }` – between 48 and 56rem the links stay, but without numbers. With numbers, the English header needs a window about 800 px wide and overflows at 768 px (measured); without them, it fits with room to spare. The space between number and label disappears with the number: at the start of a line, white space is dropped.
-- `.nav .contact` – the Contact button (since 01.12.2026), Contact outside the chapters' numbering. It sits between the chapter links and the switches and takes their pill: the neutral look was chosen over an outline or a fill in the accent, which stays for prompt, numbers, footnotes and hover.
-  - `border`, `border-radius`, `line-height: 1.6` – the frame and height of `.langs`, so the three pills share one baseline and one height.
+- `.nav .contact` – the Contact button (since 01.12.2026), Contact outside the chapters' numbering. It sits between the chapter links and the switches and takes their pill shape, outlined in the accent (since 04.12.2026). Until then it was the neutral pill of the switches, and with the same look and the same gap it read as a fourth setting; a wider gap after it looked off. The accent sets it apart from the switches and ties it to the numbers of the chapters before it.
+  - `border`, `border-radius`, `line-height: 1.6` – the frame and height of `.langs`, so the three pills share one baseline and one height. `var(--accent)` for the frame instead of `--line`.
   - `padding: 0.1rem 0.75rem` – more room at the sides than the language pill's letters: a word, not two codes.
-  - `color: var(--ink)` – ink, not the menu's muted grey: a link to a section, but set as a control, like the active language.
+  - `color: var(--accent)` – the word in the frame's colour: bordeaux #7A1A2C on the light paper (contrast 9.7 : 1), the lighter #C98593 on the dark one (6.0 : 1) – both above the 4.5 : 1 that WCAG asks for text.
   - `white-space: nowrap` – "Kontakt" never breaks; the flex row may shrink, the word may not.
-  - `:hover` – the frame turns ink. `color` is repeated, because `.nav a:hover` would set it anyway – the rule states the full state in one place.
+  - `:hover` – the pill fills with the accent and the word turns `--paper`: the inverse, with the same contrast. `border-color` is repeated, so the rule states the full state in one place; `.nav .contact:hover` (0,3,0) beats `.nav a:hover` (0,2,1), which would set the colour to ink.
   - `@media (max-width: 47.99rem) { .nav .contact:not(.solo) … }` – on phones the button goes with the chapter links: the jump control's list ends with Contact. `.solo` marks the button on the legal pages and the 404s, which have no jump control, so there it stays. With logo and both switches it fits at 360 px (measured).
-  - The header fits on one line with the button at 1440, 1280, 1024, 896 and 768 px in EN and DE (measured; at 768 px 123 px stay between logo and menu).
+  - The header fits on one line with the button at 1440, 1280, 1024, 896 and 768 px in EN and DE (measured; at 768 px 123 px stay between logo and menu in English, 130 in German). The outline changes colours only, no size.
 
 ## Hero
 
@@ -736,13 +736,17 @@ On wide screens the heading column keeps the current heading in view. On phones 
    The other sections of a chapter carry the same number invisibly (.ghost), so their titles line up with it. */
 .sec > h2 .no { color: var(--accent); font-weight: 400; font-variant-numeric: tabular-nums; }
 .sec > h2 .ghost { visibility: hidden; }
+.no[data-no]::before { content: attr(data-no); }   /* drawn, not in the text: headings and the jump control's list */
 ```
 
 - `.sec > h2 .no` – the chapter number in front of the heading: accent colour, regular weight, so the title stays the strong part.
-  - `font-variant-numeric: tabular-nums` – switches the font to its equal-width digits (the OpenType feature `tnum`). By default Atkinson Hyperlegible uses proportional digits: in the regular weight used here, a "1" is about 60 % as wide as a "0". With tabular digits every number from 01 to 04 has the same width, so all titles start on the same pixel (measured).
-- `.sec > h2 .ghost { visibility: hidden; }` – the sections inside a chapter (P⁴, Languages, Education) carry their chapter's number with this extra class; Sources, in no chapter, carry `00`. `visibility: hidden` hides it but keeps its box, so the title after it starts on the same pixel as the chapter's title (measured 22.11.2026: all eight titles at x 146 at 1280 px, in both languages). The page reads like an outline.
+  - `font-variant-numeric: tabular-nums` – switches the font to its equal-width digits (the OpenType feature `tnum`). By default Atkinson Hyperlegible uses proportional digits: in the regular weight used here, a "1" is about 60 % as wide as a "0". With tabular digits every number from 00 to 03 has the same width, so all titles start on the same pixel (measured).
+- `.sec > h2 .ghost { visibility: hidden; }` – the sections inside a chapter (P⁴, Languages, Education) carry their chapter's number with this extra class; Contact and Sources, in no chapter, carry `00`. `visibility: hidden` hides it but keeps its box, so the title after it starts on the same pixel as the chapter's title (measured 22.11.2026: all eight titles at x 146 at 1280 px, in both languages). The page reads like an outline.
   - Why not `padding-left` instead: the padding would have to equal the width of "01" plus a space in this font at this size – a number to measure and to update with every font change. The invisible number is always exactly as wide as the visible one.
-  - Hidden text is not selected when you copy the heading, and the minimap skips it (`site.js` filters `.ghost`).
+- `.no[data-no]::before { content: attr(data-no); }` – draws the number (since 03.12.2026). `build.py` writes it into the span's `data-no` attribute and leaves the span empty; `attr()` reads the attribute, `content` puts it into a `::before` box at the start of the span. Font, colour, tabular digits and `visibility` reach the box from the span, so the drawn number looks and measures exactly like the text it replaces (compared to the pixel at 1280 and 390 px).
+  - Why: as text, the invisible numbers were part of the page's plain text – "00 Contact", "01 P⁴", "02 Education" for search snippets, CV parsers and anything that reads the HTML. Generated content is not in the document's text: it is not copied with the heading, not part of `textContent`, and not what those tools read. Screen readers skipped the numbers before (`aria-hidden`), and still do.
+  - `.no[data-no]` – only spans that carry the attribute: the headings and the jump control's list. The numbers in the header menu (`.nav .sect .no`) stay text – they label links and hide below 56rem anyway.
+  - The minimap draws its bars from text; the visible numbers are no text now, so `site.js` adds their box to the heading's bar (chapter 4, Minimap).
 
 ```css
 .body { max-width: 42rem; container: body / inline-size; }   /* its grids switch on its own width, not the window's */
@@ -1304,7 +1308,7 @@ The list of sections opens beside the pill. As with the disclosures in Experienc
 - `.jump .menu a` – each entry is a block, so the whole row is the target, with comfortable padding; muted and without underline, like the header menu.
   - **Why `white-space: nowrap` is essential.** An absolutely positioned box with `width: auto` gets a *shrink-to-fit* width: as narrow as its content allows, but no wider than the space available. That space is computed from the reference box: the pill's 2.75rem minus a `right` offset of 2.75rem + 0.5rem – less than nothing. The list would therefore shrink to its min-content width, the widest single word, and break every entry after each word. `nowrap` makes each entry one unbreakable piece, so the list is as wide as its longest entry. Measured: 137px wide and 293px tall with `nowrap`, 113px and 363px without it.
 - `.jump .menu a:hover` – ink.
-- `.jump .menu .no` and `.jump .menu .ghost` – the numbers as in the section headings: chapter openers with a bordeaux number, the other sections with their chapter's number made invisible, so all eight titles start at the same x – Contact and Sources with an invisible 00.
+- `.jump .menu .no` and `.jump .menu .ghost` – the numbers as in the section headings: chapter openers with a bordeaux number, the other sections with their chapter's number made invisible, so all eight titles start at the same x – Contact and Sources with an invisible 00. The numbers are drawn from `data-no` (see the section headings).
 - `.jump .menu sup` – the 4 of "P⁴", with the values of `.sec > h2 sup`, minus its hair of margin.
 - `.jump .menu [aria-current]` – `site.js` marks the entry of the section being read with `aria-current="location"`: ink and bold. The header menu marks the chapter; this list marks the section itself.
 - `.jump .menu .contact` – the last entry, Contact, under a hairline (since 01.12.2026): outside the numbering, as the button in the desktop header. On phones the list is the only menu, so Contact is two taps away there. `margin-top` and `padding-top` give the rule the same air above and below; the border sits on the `<li>`, the link inside keeps its own padding.

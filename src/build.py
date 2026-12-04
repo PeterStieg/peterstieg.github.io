@@ -134,8 +134,8 @@ CONTENT = {
             {"id": "e-service-check", "when": "since 11/2025", "title": "Head of Marketing", "org": "E+SERVICE+CHECK", "url": "https://www.e-service-check.de/", "place": "Laucha",
              "ctx": "TÜV-certified electrical safety inspections (DGUV V3/V4), nationwide, 349 employees.",
              "tree": [("Team", "two – marketing and marketing assistance"),
-                      ("Scope", "marketing, lead generation, design and automation, built from scratch – SEA, SEO, email marketing, events, employer branding"),
-                      ("Result", "inbound inquiries more than doubled year over year; new corporate identity incl. groundwork for an EUIPO trademark application; project management in Asana introduced")]},
+                      ("Scope", "marketing, lead generation, design and automation, built from scratch – SEA, SEO, email marketing, events, employer branding; project management in Asana"),
+                      ("Result", "inbound inquiries more than doubled year over year; new corporate identity incl. groundwork for an EUIPO trademark application")]},
             {"id": "liora-mlops", "when": "05/2025 – 07/2025", "title": "MLOps Engineer training",
              "org": "Liora", "url": NOTES["mlops"]["course"], "with": "Université Paris 1 Panthéon-Sorbonne", "place": "Remote",
              "tree": [("Scope", "containers, orchestration, tracking, APIs and monitoring – Docker, Airflow, MLflow, FastAPI, Grafana"),
@@ -258,8 +258,8 @@ CONTENT = {
             {"id": "e-service-check", "when": "seit 11/2025", "title": "Leiter Marketing", "org": "E+SERVICE+CHECK", "url": "https://www.e-service-check.de/", "place": "Laucha",
              "ctx": "TÜV-zertifizierte Prüfungen der elektrischen Sicherheit (DGUV V3/V4), bundesweit, 349 Mitarbeitende.",
              "tree": [("Team", "zwei Personen – Marketing und Marketingassistenz"),
-                      ("Scope", "Marketing, Leadgenerierung, Design und Automatisierung von Grund auf aufgebaut – SEA, SEO, E-Mail-Marketing, Events, Employer Branding"),
-                      ("Result", "Anfragen im Jahresvergleich mehr als verdoppelt; neue Corporate Identity samt Grundlage der EUIPO-Markenanmeldung; Projektmanagement mit Asana eingeführt")]},
+                      ("Scope", "Marketing, Leadgenerierung, Design und Automatisierung von Grund auf aufgebaut – SEA, SEO, E-Mail-Marketing, Events, Employer Branding; Projektmanagement mit Asana"),
+                      ("Result", "Anfragen im Jahresvergleich mehr als verdoppelt; neue Corporate Identity samt Grundlage der EUIPO-Markenanmeldung")]},
             {"id": "liora-mlops", "when": "05/2025 – 07/2025", "title": "Weiterbildung MLOps Engineer",
              "org": "Liora", "url": NOTES["mlops"]["course"], "with": "Université Paris 1 Panthéon-Sorbonne", "place": "Remote",
              "tree": [("Scope", "Container, Orchestrierung, Tracking, APIs und Monitoring – Docker, Airflow, MLflow, FastAPI, Grafana"),
@@ -460,10 +460,12 @@ def num(key):
 
 def t(c, text):
     """Escape, draw arrows, set *words* in italics (words cited as words, as in a dictionary). A figure pair around an
-    arrow – "€6k → €240k", "13,2 → 12,8 %" – stays on one line: before and after an arrow, a line could break."""
+    arrow – "€6k → €240k", "13,2 → 12,8 %" – stays on one line: before and after an arrow, a line could break. So does
+    e-commerce, which would break at its hyphen – the plain text keeps the normal hyphen, so searches still match."""
     arrow = f'<span class="arr">{ARROW_SVG}<span class="sr-only">{e(c["arrow"])}</span></span>'
     html = re.sub(r"(\S+) → (\S+(?: [€%])?)", lambda m: f'<span class="nw">{m[1]} {arrow} {m[2]}</span>', e(text))
     html = html.replace("→", arrow)                    # an arrow without a figure on both sides: drawn, free to break
+    html = re.sub(r"\b([Ee]-[Cc]ommerce)\b", r'<span class="nw">\1</span>', html)   # E-Commerce too
     lang = ' lang="en"' if c["lang"] != "en" else ""
     return re.sub(r"\*([^*]+)\*", rf"<i{lang}>\1</i>", html)
 
@@ -628,9 +630,10 @@ def offsite(c, url, text, attrs="", mark=OUT_SVG, kind=""):
 
 def chapter_no(key):
     """The number before a section title: visible if the section opens a chapter, invisible (.ghost) for the rest,
-    so the titles line up. Contact and Sources, in no chapter, hold the place with 00 – site.js marks no chapter there."""
+    so the titles line up. Contact and Sources, in no chapter, hold the place with 00 – site.js marks no chapter there.
+    The number sits in data-no and CSS draws it: plain text, search snippets and CV parsers read the titles alone."""
     ghost = "" if key in CHAPTERS else " ghost"
-    return f'<span class="no{ghost}" aria-hidden="true">{num(key) or "00"}</span> '
+    return f'<span class="no{ghost}" data-no="{num(key) or "00"}" aria-hidden="true"></span> '
 
 
 def section(c, key, title_html, body, cls="body"):
@@ -784,7 +787,7 @@ def page(c):
     led = "".join(f'<div><dt>{t(c, a)}</dt><dd>{e(b)}<br><a href="#{k}">{e(COMPANIES[k])}'
                   f'<span class="jmp">{DOWN_SVG}</span></a></dd></div>\n' for a, b, k in c["ledger"])
     out.append(section(c, "profile", e(s["profile"]),
-                       f'{entry}<p>{e(c["profile"])}</p>\n<dl class="ledger" aria-label="{e(c["ledger_label"])}">\n{led}</dl>\n'))
+                       f'{entry}<p>{t(c, c["profile"])}</p>\n<dl class="ledger" aria-label="{e(c["ledger_label"])}">\n{led}</dl>\n'))
 
     # P⁴ – four fields, each a P
     p4 = "".join(f'<div><h3{en_attr}>{e(p)}</h3><p>{e(txt)}</p></div>\n' for p, txt in zip(P4, c["fields"]))
@@ -815,7 +818,7 @@ def page(c):
         lis = []
         for name, text, stack, links in items:
             ln = "".join(f' · {offsite(c, url, e(label))}' for label, url in links)
-            lis.append(f'<li id="{slugify(name)}"><h4>{e(name)}</h4><p>{e(text)}</p><p class="stack">{e(stack)}{ln}</p></li>\n')
+            lis.append(f'<li id="{slugify(name)}"><h4>{e(name)}</h4><p>{t(c, text)}</p><p class="stack">{e(stack)}{ln}</p></li>\n')
         groups.append(f'<div class="group"><h3>{e(gt)}</h3>\n<ul class="projects">\n{"".join(lis)}</ul></div>\n')
     out.append(section(c, "projects", e(s["projects"]), "".join(groups)))
 
@@ -990,7 +993,7 @@ TORCH = [
     (".sec > h2", '<h2 id="h-{i}">', 1),
     (".hw", '<p class="hw">', 1),
     (".def", '<p class="def">', 1),
-    (".entry + p", '{entry}<p>{e(c["profile"])}</p>', 1),
+    (".entry + p", '{entry}<p>{t(c, c["profile"])}</p>', 1),
     (".ledger dt, .ledger dd", "led = \"\".join(f'<div><dt>", 2),
     (".fields h3, .fields p", "p4 = \"\".join(f'<div><h3", 1),
     (".more summary", '<details class="more">', 1),

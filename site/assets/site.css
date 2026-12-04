@@ -194,14 +194,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 html:not(.js) .themes { display: none; }
 @media (max-width: 47.99rem) { .nav .sect { display: none; } }
 @media (max-width: 55.99rem) { .nav .sect .no { display: none; } }  /* narrow desktops: labels only, so the header fits */
-/* Contact: outside the numbering – a button after the chapters. On phones the jump control's list carries it, except
-   on the pages without one (legal pages, 404: .solo) */
+/* Contact: outside the numbering – a button after the chapters, outlined in the accent, so it does not read as a third
+   setting. On phones the jump control's list carries it, except on the pages without one (legal pages, 404: .solo) */
 .nav .contact {
   display: inline-flex; align-items: center;
-  border: 1px solid var(--line); border-radius: 999px;
-  padding: 0.1rem 0.75rem; line-height: 1.6; color: var(--ink); white-space: nowrap;
+  border: 1px solid var(--accent); border-radius: 999px;
+  padding: 0.1rem 0.75rem; line-height: 1.6; color: var(--accent); white-space: nowrap;
 }
-.nav .contact:hover { border-color: var(--ink); color: var(--ink); }
+.nav .contact:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
 @media (max-width: 47.99rem) { .nav .contact:not(.solo) { display: none; } }
 
 /* ---------- hero ---------- */
@@ -288,6 +288,7 @@ html:not(.js) .themes { display: none; }
    The other sections of a chapter carry the same number invisibly (.ghost), so their titles line up with it. */
 .sec > h2 .no { color: var(--accent); font-weight: 400; font-variant-numeric: tabular-nums; }
 .sec > h2 .ghost { visibility: hidden; }
+.no[data-no]::before { content: attr(data-no); }   /* drawn, not in the text: headings and the jump control's list */
 .body { max-width: 42rem; container: body / inline-size; }   /* its grids switch on its own width, not the window's */
 /* line breaks: headings in lines of even length, paragraphs without a lone word on the last line.
    Not the section headings (the phone bar has a background) and not the hero's name (one line). Ignored where unsupported. */

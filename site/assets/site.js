@@ -289,10 +289,12 @@
       const rects = [];                               // text visible on screen only, no .sr-only copies
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        if (!n.textContent.trim() || n.parentElement.closest(".sr-only, .ghost")) continue;
+        if (!n.textContent.trim() || n.parentElement.closest(".sr-only")) continue;
         range.selectNodeContents(n);
         rects.push(...range.getClientRects());
       }
+      const no = el.tagName === "H2" && el.querySelector(".no:not(.ghost)");   // a chapter's number: drawn by CSS,
+      if (no) rects.push(no.getBoundingClientRect());                         // not a text node – its box counts
       const lines = [];                               // one bar per rendered line
       for (const r of rects) {
         if (!r.width || !r.height) continue;
@@ -301,7 +303,7 @@
         else lines.push({ top: r.top, left: r.left, right: r.right, h: r.height });
       }
       const isHead = /^H[12]$/.test(el.tagName);
-      const opens = el.tagName === "H2" && !!el.querySelector(".no:not(.ghost)");   // a chapter's first heading
+      const opens = !!no;                                                     // a chapter's first heading
       for (const l of lines) {
         const x = Math.max(0, ((l.left - box.left) / box.width) * W);
         const w = Math.max(3, ((l.right - l.left) / box.width) * W);
@@ -367,7 +369,7 @@
     }
     if (sec === current && at === currentAt) return;                // same sections as in the last frame
     current = sec; currentAt = at;
-    const no = at ? at.querySelector("h2 .no").textContent : "";    // the chapter number; 00: Contact, Sources – no chapter
+    const no = at ? at.querySelector("h2 .no").dataset.no : "";     // the chapter number; 00: Contact, Sources – no chapter
     const i = secs.indexOf(at);                                     // the chapter: the last menu section up to it –
     const mark = no && no !== "00" ? marks.filter((m) => secs.indexOf(m.sec) <= i).pop() : null;   // P⁴ counts as Profile
     for (const m of marks) {
