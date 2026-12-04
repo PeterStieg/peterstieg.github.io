@@ -511,14 +511,14 @@ These rules continue the header after the docking block.
 html:not(.js) .themes { display: none; }
 @media (max-width: 47.99rem) { .nav .sect { display: none; } }
 @media (max-width: 55.99rem) { .nav .sect .no { display: none; } }  /* narrow desktops: labels only, so the header fits */
-/* Contact: outside the numbering – a button after the chapters. On phones the jump control's list carries it, except
-   on the pages without one (legal pages, 404: .solo) */
+/* Contact: outside the numbering – a button after the chapters, outlined in the accent, so it does not read as a third
+   setting. On phones the jump control's list carries it, except on the pages without one (legal pages, 404: .solo) */
 .nav .contact {
   display: inline-flex; align-items: center;
-  border: 1px solid var(--line); border-radius: 999px;
-  padding: 0.1rem 0.75rem; line-height: 1.6; color: var(--ink); white-space: nowrap;
+  border: 1px solid var(--accent); border-radius: 999px;
+  padding: 0.1rem 0.75rem; line-height: 1.6; color: var(--accent); white-space: nowrap;
 }
-.nav .contact:hover { border-color: var(--ink); color: var(--ink); }
+.nav .contact:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
 @media (max-width: 47.99rem) { .nav .contact:not(.solo) { display: none; } }
 ```
 
@@ -546,14 +546,14 @@ html:not(.js) .themes { display: none; }
 - `html:not(.js) .themes { display: none; }` – without JavaScript the buttons cannot work, so they are removed. The system preference still applies through the media query.
 - `@media (max-width: 47.99rem) { .nav .sect { display: none; } }` – on narrow screens the three chapter links disappear; logo, language pill and theme pill stay. The rule belongs to the navigation and only sits here by placement.
 - `@media (max-width: 55.99rem) { .nav .sect .no { display: none; } }` – between 48 and 56rem the links stay, but without numbers. With numbers, the English header needs a window about 800 px wide and overflows at 768 px (measured); without them, it fits with room to spare. The space between number and label disappears with the number: at the start of a line, white space is dropped.
-- `.nav .contact` – the Contact button (since 01.12.2026), Contact outside the chapters' numbering. It sits between the chapter links and the switches and takes their pill: the neutral look was chosen over an outline or a fill in the accent, which stays for prompt, numbers, footnotes and hover.
-  - `border`, `border-radius`, `line-height: 1.6` – the frame and height of `.langs`, so the three pills share one baseline and one height.
+- `.nav .contact` – the Contact button (since 01.12.2026), Contact outside the chapters' numbering. It sits between the chapter links and the switches and takes their pill shape, outlined in the accent (since 04.12.2026). Until then it was the neutral pill of the switches, and with the same look and the same gap it read as a fourth setting; a wider gap after it looked off. The accent sets it apart from the switches and ties it to the numbers of the chapters before it.
+  - `border`, `border-radius`, `line-height: 1.6` – the frame and height of `.langs`, so the three pills share one baseline and one height. `var(--accent)` for the frame instead of `--line`.
   - `padding: 0.1rem 0.75rem` – more room at the sides than the language pill's letters: a word, not two codes.
-  - `color: var(--ink)` – ink, not the menu's muted grey: a link to a section, but set as a control, like the active language.
+  - `color: var(--accent)` – the word in the frame's colour: bordeaux #7A1A2C on the light paper (contrast 9.7 : 1), the lighter #C98593 on the dark one (6.0 : 1) – both above the 4.5 : 1 that WCAG asks for text.
   - `white-space: nowrap` – "Kontakt" never breaks; the flex row may shrink, the word may not.
-  - `:hover` – the frame turns ink. `color` is repeated, because `.nav a:hover` would set it anyway – the rule states the full state in one place.
+  - `:hover` – the pill fills with the accent and the word turns `--paper`: the inverse, with the same contrast. `border-color` is repeated, so the rule states the full state in one place; `.nav .contact:hover` (0,3,0) beats `.nav a:hover` (0,2,1), which would set the colour to ink.
   - `@media (max-width: 47.99rem) { .nav .contact:not(.solo) … }` – on phones the button goes with the chapter links: the jump control's list ends with Contact. `.solo` marks the button on the legal pages and the 404s, which have no jump control, so there it stays. With logo and both switches it fits at 360 px (measured).
-  - The header fits on one line with the button at 1440, 1280, 1024, 896 and 768 px in EN and DE (measured; at 768 px 123 px stay between logo and menu).
+  - The header fits on one line with the button at 1440, 1280, 1024, 896 and 768 px in EN and DE (measured; at 768 px 123 px stay between logo and menu in English, 130 in German). The outline changes colours only, no size.
 
 ## Hero
 
